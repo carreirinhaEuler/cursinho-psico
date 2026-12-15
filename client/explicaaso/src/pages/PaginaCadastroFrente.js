@@ -2,7 +2,7 @@
 import React, { useState, useContext } from 'react';
 import styled, { css } from 'styled-components';
 import { IoAddCircle } from "react-icons/io5";
-import { useParams, useNavigate } from 'react-router-dom';
+import { useParams, useNavigate, useSearchParams } from 'react-router-dom';
 import { AuthContext } from '../App';
 import { API_URL } from '../services/api';
 
@@ -124,6 +124,10 @@ function PaginaCadastroFrente() {
 
   const materia = useParams();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  // 🔹 Lê o ano da URL; se não vier, usa o ano atual
+  const ano = Number(searchParams.get('ano')) || new Date().getFullYear();
 
   const handleAdicionarFrente = async (e) => {
     e.preventDefault();
@@ -134,15 +138,18 @@ function PaginaCadastroFrente() {
       const url = `${API_URL}/materias/createFrente/${materia.materia}`;
       const response = await authAxios.post(
         url,
-        { nomeFrente, imgFrente: imagemLogo.trim() || 'default' },
-        { headers: { 'Content-Type': 'application/json' } }
+        { nomeFrente, imgFrente: imagemLogo.trim() || 'default', ano },
+        {
+          params: { ano },
+          headers: { 'Content-Type': 'application/json' },
+        }
       );
 
       if (response.status === 200 || response.status === 201) {
         setNomeFrente('');
         setImagemLogo('');
         setFeedbackSucesso('Frente adicionada com sucesso!');
-        navigate(`/pagina-aluno/${materia.materia}`);
+        navigate(`/pagina-aluno/${materia.materia}?ano=${ano}`);
       } else {
         setFeedbackErro('Erro ao adicionar frente.');
       }
@@ -157,7 +164,7 @@ function PaginaCadastroFrente() {
   return (
     <FormContainer>
       <Formulario onSubmit={handleAdicionarFrente}>
-        <CadastroTitulo>Cadastro de Frente</CadastroTitulo>
+        <CadastroTitulo>Cadastro de Frente ({ano})</CadastroTitulo>
 
         <Label htmlFor="nomeFrente">Nome da Frente:</Label>
         <Input

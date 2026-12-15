@@ -21,7 +21,7 @@ if (JWT_SECRET.length < 16) {
   console.warn('⚠️  SECRET curta (< 16 chars). Troque por uma string aleatória longa.');
 }
 
-const SALT_ROUNDS = 12; // 🔒 subiu de 10 para 12 (recomendado em 2024+)
+const SALT_ROUNDS = 12;
 
 // ─────────────────────────────────────────────────────────────
 // STATUS QUE PERMITEM LOGIN
@@ -37,7 +37,6 @@ const MENSAGEM_STATUS = {
 // ─────────────────────────────────────────────────────────────
 // HELPERS
 // ─────────────────────────────────────────────────────────────
-
 function emailValido(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(email || '').trim());
 }
@@ -46,16 +45,14 @@ function respostaErro(res, status, message) {
   return res.status(status).json({ message });
 }
 
-/** Extrai o status relevante de um usuário (aluno x professor x admin) */
 function statusDe(usuario) {
   if (!usuario) return null;
-  if (usuario.tipo === 'aluno') return usuario.statusListaEspera;
-  if (usuario.tipo === 'professor') return usuario.statusProfessor;
+  if (usuario.tipo === 'aluno') return usuario.statusListaEspera || usuario.status;
+  if (usuario.tipo === 'professor') return usuario.statusProfessor || usuario.status;
   if (usuario.tipo === 'administrador') return 'aprovado';
   return null;
 }
 
-/** Gera token de 7d com payload mínimo */
 function gerarToken(usuario) {
   return jwt.sign(
     {
@@ -70,7 +67,7 @@ function gerarToken(usuario) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// MIDDLEWARE: autenticar (agora consulta o banco)
+// MIDDLEWARE: autenticar
 // ─────────────────────────────────────────────────────────────
 async function autenticar(req, res, next) {
   const header = req.headers.authorization || '';
@@ -87,13 +84,11 @@ async function autenticar(req, res, next) {
     return respostaErro(res, 401, 'Token inválido ou expirado.');
   }
 
-  // 🔒 Busca o usuário ATUAL (status pode ter mudado após o login)
   const usuario = await User.findById(payload.id).select('-senha');
   if (!usuario) {
     return respostaErro(res, 401, 'Usuário não encontrado.');
   }
 
-  // 🔒 Bloqueia tokens de usuários que deixaram de estar aprovados
   if (usuario.tipo !== 'administrador' && !STATUS_LOGIN.includes(statusDe(usuario))) {
     return respostaErro(
       res,
@@ -112,7 +107,7 @@ function ehAdmin(req) {
 }
 
 // ─────────────────────────────────────────────────────────────
-// LOGIN — agora BLOQUEIA usuários com status inválido
+// LOGIN
 // ─────────────────────────────────────────────────────────────
 router.post('/login', async (req, res) => {
   try {
@@ -127,7 +122,6 @@ router.post('/login', async (req, res) => {
     const senhaOk = await bcrypt.compare(String(senha), usuario.senha);
     if (!senhaOk) return respostaErro(res, 401, 'Email ou senha incorretos.');
 
-    // 🔒 REGRA NOVA: bloqueia pendente/rejeitado/inativo
     const status = statusDe(usuario);
     if (usuario.tipo !== 'administrador' && !STATUS_LOGIN.includes(status)) {
       return respostaErro(
@@ -151,6 +145,7 @@ router.post('/login', async (req, res) => {
         statusListaEspera: usuario.statusListaEspera,
         statusProfessor: usuario.statusProfessor,
         materiaProf: usuario.materiaProf,
+        anoInteresse: usuario.anoInteresse,
       },
     });
   } catch (err) {
@@ -166,7 +161,7 @@ router.post('/register/aluno', async (req, res) => {
   try {
     const {
       nome, sobrenome = '', email, senha, senhaConfirmada,
-      nomeSocial = '', celular = '', respostasQuestionario = {},
+      nomeSocial = '', celular = '', respostasQuestionario = {}, anoInteresse,
     } = req.body || {};
 
     if (!nome || !String(nome).trim()) return respostaErro(res, 400, 'Nome é obrigatório.');
@@ -192,6 +187,7 @@ router.post('/register/aluno', async (req, res) => {
       pontuacao: total,
       detalhesPontuacao: detalhes,
       statusListaEspera: 'pendente',
+      anoInteresse: Number(anoInteresse) || new Date().getFullYear(),
     });
 
     return res.status(201).json({
@@ -214,7 +210,7 @@ router.post('/register/aluno', async (req, res) => {
 // ─────────────────────────────────────────────────────────────
 router.post('/register/professor', async (req, res) => {
   try {
-    const { nome, sobrenome = '', email, senha, senhaConfirmada, materiaProf } = req.body || {};
+    const { nome, sobrenome = '', email, senha, senhaConfirmada, materiaProf, anoInteresse } = req.body || {};
 
     if (!nome || !String(nome).trim()) return respostaErro(res, 400, 'Nome é obrigatório.');
     if (!email || !emailValido(email)) return respostaErro(res, 400, 'Email inválido.');
@@ -235,6 +231,7 @@ router.post('/register/professor', async (req, res) => {
       tipo: 'professor',
       materiaProf: String(materiaProf).trim(),
       statusProfessor: 'pendente',
+      anoInteresse: Number(anoInteresse) || new Date().getFullYear(),
     });
 
     return res.status(201).json({
@@ -253,7 +250,7 @@ router.post('/register/professor', async (req, res) => {
 });
 
 // ─────────────────────────────────────────────────────────────
-// LISTAR POR TIPO (admin) — sem mudanças, só reordenado
+// LISTAR POR TIPO (admin)
 // ─────────────────────────────────────────────────────────────
 router.get('/listByTipo', autenticar, async (req, res) => {
   try {
@@ -277,7 +274,7 @@ router.get('/listByTipo', autenticar, async (req, res) => {
 });
 
 // ─────────────────────────────────────────────────────────────
-// BUSCAR USUÁRIO POR ID (admin) — NOVO, para o perfil do professor
+// BUSCAR USUÁRIO POR ID (admin)
 // ─────────────────────────────────────────────────────────────
 router.get('/usuario/:id', autenticar, async (req, res) => {
   try {
@@ -296,7 +293,7 @@ router.get('/usuario/:id', autenticar, async (req, res) => {
 });
 
 // ─────────────────────────────────────────────────────────────
-// APROVAR / REJEITAR PROFESSOR (admin) — mantido
+// APROVAR / REJEITAR PROFESSOR (admin)
 // ─────────────────────────────────────────────────────────────
 router.patch('/aprovarProfessor/:id', autenticar, async (req, res) => {
   try {
@@ -309,7 +306,7 @@ router.patch('/aprovarProfessor/:id', autenticar, async (req, res) => {
 
     const professor = await User.findOneAndUpdate(
       { _id: req.params.id, tipo: 'professor' },
-      { statusProfessor: status },
+      { statusProfessor: status, status },
       { new: true }
     ).select('-senha');
 
@@ -323,7 +320,7 @@ router.patch('/aprovarProfessor/:id', autenticar, async (req, res) => {
 });
 
 // ─────────────────────────────────────────────────────────────
-// APROVAR / REJEITAR ALUNO (admin) — NOVO
+// APROVAR / REJEITAR ALUNO (admin)
 // ─────────────────────────────────────────────────────────────
 router.patch('/aprovarAluno/:id', autenticar, async (req, res) => {
   try {
@@ -336,7 +333,7 @@ router.patch('/aprovarAluno/:id', autenticar, async (req, res) => {
 
     const aluno = await User.findOneAndUpdate(
       { _id: req.params.id, tipo: 'aluno' },
-      { statusListaEspera: status },
+      { statusListaEspera: status, status },
       { new: true }
     ).select('-senha');
 
@@ -350,7 +347,7 @@ router.patch('/aprovarAluno/:id', autenticar, async (req, res) => {
 });
 
 // ─────────────────────────────────────────────────────────────
-// DELETAR USUÁRIO (admin) — mantido
+// DELETAR USUÁRIO (admin)
 // ─────────────────────────────────────────────────────────────
 router.delete('/delete/:id', autenticar, async (req, res) => {
   try {
@@ -370,7 +367,7 @@ router.delete('/delete/:id', autenticar, async (req, res) => {
 });
 
 // ─────────────────────────────────────────────────────────────
-// PERFIL DO USUÁRIO LOGADO — mantido + PUT /me para editar
+// PERFIL DO USUÁRIO LOGADO
 // ─────────────────────────────────────────────────────────────
 router.get('/me', autenticar, async (req, res) => {
   try {
@@ -385,16 +382,14 @@ router.get('/me', autenticar, async (req, res) => {
   }
 });
 
-/** Editar próprio perfil (nome, sobrenome, celular, senha) */
 router.put('/me', autenticar, async (req, res) => {
   try {
-    const permitidos = ['nome', 'sobrenome', 'nomeSocial', 'celular'];
+    const permitidos = ['nome', 'sobrenome', 'nomeSocial', 'celular', 'bio'];
     const dados = {};
     for (const k of permitidos) {
       if (req.body[k] !== undefined) dados[k] = String(req.body[k]).trim();
     }
 
-    // Troca de senha (exige senha atual)
     if (req.body.novaSenha) {
       if (!req.body.senhaAtual) return respostaErro(res, 400, 'Informe a senha atual.');
       const atual = await User.findById(req.userId);
@@ -423,7 +418,52 @@ router.put('/me', autenticar, async (req, res) => {
 });
 
 // ─────────────────────────────────────────────────────────────
-// RECUPERAÇÃO DE SENHA — 2 rotas públicas
+// PERFIL DO PROFESSOR (disciplinas, frentes, bio)
+// ─────────────────────────────────────────────────────────────
+router.get('/perfil-professor', autenticar, async (req, res) => {
+  try {
+    const prof = await User.findById(req.userId)
+      .select('-senha -resetToken -resetTokenExpira')
+      .lean();
+    if (!prof) return respostaErro(res, 404, 'Professor não encontrado.');
+    return res.json({
+      bio: prof.bio || '',
+      disciplinas: prof.disciplinas || [],
+      anoInteresse: prof.anoInteresse || new Date().getFullYear(),
+    });
+  } catch (err) {
+    console.error('Erro no GET perfil-professor:', err);
+    return respostaErro(res, 500, 'Erro ao buscar perfil.');
+  }
+});
+
+router.put('/perfil-professor', autenticar, async (req, res) => {
+  try {
+    const { bio, disciplinas, anoInteresse } = req.body || {};
+    const atualizado = await User.findByIdAndUpdate(
+      req.userId,
+      {
+        bio: bio ?? '',
+        disciplinas: Array.isArray(disciplinas) ? disciplinas : [],
+        anoInteresse: Number(anoInteresse) || new Date().getFullYear(),
+      },
+      { new: true }
+    ).select('-senha');
+
+    return res.json({
+      message: 'Perfil atualizado.',
+      bio: atualizado.bio,
+      disciplinas: atualizado.disciplinas,
+      anoInteresse: atualizado.anoInteresse,
+    });
+  } catch (err) {
+    console.error('Erro no PUT perfil-professor:', err);
+    return respostaErro(res, 500, 'Erro ao atualizar perfil.');
+  }
+});
+
+// ─────────────────────────────────────────────────────────────
+// RECUPERAÇÃO DE SENHA
 // ─────────────────────────────────────────────────────────────
 router.post('/forgot-password', async (req, res) => {
   try {
@@ -432,7 +472,6 @@ router.post('/forgot-password', async (req, res) => {
 
     const usuario = await User.findOne({ email: String(email).toLowerCase().trim() });
 
-    // 🔒 Responde IGUAL exista ou não (evita enumeração de emails)
     const respostaPadrao = {
       message: 'Se o email existir, enviaremos instruções para redefinir a senha.',
     };
@@ -441,12 +480,11 @@ router.post('/forgot-password', async (req, res) => {
 
     const token = crypto.randomBytes(32).toString('hex');
     usuario.resetToken = crypto.createHash('sha256').update(token).digest('hex');
-    usuario.resetTokenExpira = new Date(Date.now() + 60 * 60 * 1000); // 1h
+    usuario.resetTokenExpira = new Date(Date.now() + 60 * 60 * 1000);
     await usuario.save();
 
     const link = `${process.env.FRONTEND_URL || 'http://localhost:3000'}/reset-senha?token=${token}`;
 
-    // Modo dev (sem SMTP): imprime no console
     if (!process.env.SMTP_HOST) {
       console.log('\n══════════════════════════════════════════════');
       console.log('🔑 LINK DE RESET (modo dev)');
@@ -455,10 +493,6 @@ router.post('/forgot-password', async (req, res) => {
       console.log('══════════════════════════════════════════════\n');
       return res.json({ ...respostaPadrao, _devLink: link });
     }
-
-    // TODO: enviar email real via nodemailer
-    // const { enviarEmailReset } = await import('../utils/email.js');
-    // await enviarEmailReset(usuario.email, link);
 
     return res.json(respostaPadrao);
   } catch (err) {

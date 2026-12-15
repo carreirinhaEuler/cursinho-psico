@@ -30,37 +30,37 @@ const MESES = [
 const DIAS_SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
 const EVENTOS_PADRAO = [
-  { tipo: 'Semana Zero', inicio: '2026-01-05', fim: '2026-01-09' },
-  { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-01-19', fim: '2026-01-19' },
-  { tipo: 'Formação de Docentes', inicio: '2026-02-02', fim: '2026-02-06' },
-  { tipo: 'Reunião de Gestão', inicio: '2026-02-10', fim: '2026-02-10' },
-  { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-02-16', fim: '2026-02-21' },
-  { tipo: 'Quinzena Básica', inicio: '2026-02-23', fim: '2026-02-27' },
-  { tipo: 'Quinzena Básica', inicio: '2026-03-02', fim: '2026-03-06' },
-  { tipo: 'Reunião de Gestão', inicio: '2026-03-18', fim: '2026-03-18' },
-  { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-04-03', fim: '2026-04-03' },
-  { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-04-20', fim: '2026-04-21' },
-  { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-04-30', fim: '2026-04-30' },
-  { tipo: 'Formação de Docentes', inicio: '2026-05-01', fim: '2026-05-01' },
-  { tipo: 'Quinzena Básica', inicio: '2026-05-25', fim: '2026-05-29' },
-  { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-06-04', fim: '2026-06-05' },
-  { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-06-19', fim: '2026-06-19' },
-  { tipo: 'Quinzena Básica', inicio: '2026-06-24', fim: '2026-06-30' },
-  { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-07-09', fim: '2026-07-10' },
-  { tipo: 'Fórum e Sarau', inicio: '2026-07-13', fim: '2026-07-18' },
-  { tipo: 'Fórum e Sarau', inicio: '2026-07-27', fim: '2026-07-31' },
-  { tipo: 'Quinzena Básica', inicio: '2026-08-03', fim: '2026-08-03' },
-  { tipo: 'Simulados', inicio: '2026-08-26', fim: '2026-08-27' },
-  { tipo: 'Formação de Docentes', inicio: '2026-09-06', fim: '2026-09-06' },
-  { tipo: 'Crise Convida', inicio: '2026-09-14', fim: '2026-09-17' },
-  { tipo: 'Formação de Docentes', inicio: '2026-10-12', fim: '2026-10-12' },
-  { tipo: 'Crise Convida', inicio: '2026-10-22', fim: '2026-10-22' },
-  { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-11-01', fim: '2026-11-02' },
-  { tipo: 'Quinzena Básica', inicio: '2026-11-03', fim: '2026-11-06' },
-  { tipo: 'Crise Convida', inicio: '2026-11-08', fim: '2026-11-12' },
-  { tipo: 'Fórum e Sarau', inicio: '2026-11-16', fim: '2026-11-18' },
-  { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-12-01', fim: '2026-12-01' },
-  { tipo: 'Formação de Docentes', inicio: '2026-12-08', fim: '2026-12-09' },
+  { id: 'padrao-1', tipo: 'Semana Zero', inicio: '2026-01-05', fim: '2026-01-09', fixo: true },
+  { id: 'padrao-2', tipo: 'Férias / Suspensão de Aulas', inicio: '2026-01-19', fim: '2026-01-19', fixo: true },
+  { id: 'padrao-3', tipo: 'Formação de Docentes', inicio: '2026-02-02', fim: '2026-02-06', fixo: true },
+  { id: 'padrao-4', tipo: 'Reunião de Gestão', inicio: '2026-02-10', fim: '2026-02-10', fixo: true },
+  { id: 'padrao-5', tipo: 'Férias / Suspensão de Aulas', inicio: '2026-02-16', fim: '2026-02-21', fixo: true },
+  { id: 'padrao-6', tipo: 'Quinzena Básica', inicio: '2026-02-23', fim: '2026-02-27', fixo: true },
+  { id: 'padrao-7', tipo: 'Quinzena Básica', inicio: '2026-03-02', fim: '2026-03-06', fixo: true },
+  { id: 'padrao-8', tipo: 'Reunião de Gestão', inicio: '2026-03-18', fim: '2026-03-18', fixo: true },
+  { id: 'padrao-9', tipo: 'Férias / Suspensão de Aulas', inicio: '2026-04-03', fim: '2026-04-03', fixo: true },
+  { id: 'padrao-10', tipo: 'Férias / Suspensão de Aulas', inicio: '2026-04-20', fim: '2026-04-21', fixo: true },
+  { id: 'padrao-11', tipo: 'Férias / Suspensão de Aulas', inicio: '2026-04-30', fim: '2026-04-30', fixo: true },
+  { id: 'padrao-12', tipo: 'Formação de Docentes', inicio: '2026-05-01', fim: '2026-05-01', fixo: true },
+  { id: 'padrao-13', tipo: 'Quinzena Básica', inicio: '2026-05-25', fim: '2026-05-29', fixo: true },
+  { id: 'padrao-14', tipo: 'Férias / Suspensão de Aulas', inicio: '2026-06-04', fim: '2026-06-05', fixo: true },
+  { id: 'padrao-15', tipo: 'Férias / Suspensão de Aulas', inicio: '2026-06-19', fim: '2026-06-19', fixo: true },
+  { id: 'padrao-16', tipo: 'Quinzena Básica', inicio: '2026-06-24', fim: '2026-06-30', fixo: true },
+  { id: 'padrao-17', tipo: 'Férias / Suspensão de Aulas', inicio: '2026-07-09', fim: '2026-07-10', fixo: true },
+  { id: 'padrao-18', tipo: 'Fórum e Sarau', inicio: '2026-07-13', fim: '2026-07-18', fixo: true },
+  { id: 'padrao-19', tipo: 'Fórum e Sarau', inicio: '2026-07-27', fim: '2026-07-31', fixo: true },
+  { id: 'padrao-20', tipo: 'Quinzena Básica', inicio: '2026-08-03', fim: '2026-08-03', fixo: true },
+  { id: 'padrao-21', tipo: 'Simulados', inicio: '2026-08-26', fim: '2026-08-27', fixo: true },
+  { id: 'padrao-22', tipo: 'Formação de Docentes', inicio: '2026-09-06', fim: '2026-09-06', fixo: true },
+  { id: 'padrao-23', tipo: 'Crise Convida', inicio: '2026-09-14', fim: '2026-09-17', fixo: true },
+  { id: 'padrao-24', tipo: 'Formação de Docentes', inicio: '2026-10-12', fim: '2026-10-12', fixo: true },
+  { id: 'padrao-25', tipo: 'Crise Convida', inicio: '2026-10-22', fim: '2026-10-22', fixo: true },
+  { id: 'padrao-26', tipo: 'Férias / Suspensão de Aulas', inicio: '2026-11-01', fim: '2026-11-02', fixo: true },
+  { id: 'padrao-27', tipo: 'Quinzena Básica', inicio: '2026-11-03', fim: '2026-11-06', fixo: true },
+  { id: 'padrao-28', tipo: 'Crise Convida', inicio: '2026-11-08', fim: '2026-11-12', fixo: true },
+  { id: 'padrao-29', tipo: 'Fórum e Sarau', inicio: '2026-11-16', fim: '2026-11-18', fixo: true },
+  { id: 'padrao-30', tipo: 'Férias / Suspensão de Aulas', inicio: '2026-12-01', fim: '2026-12-01', fixo: true },
+  { id: 'padrao-31', tipo: 'Formação de Docentes', inicio: '2026-12-08', fim: '2026-12-09', fixo: true },
 ];
 
 const Container = styled.div`
@@ -76,10 +76,10 @@ const Container = styled.div`
 
 const Wrapper = styled.div`
   width: 100%;
-  max-width: 1200px;
+  max-width: 1280px;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.5rem;
 `;
 
 const Titulo = styled.h1`
@@ -102,20 +102,25 @@ const AnoSelector = styled.div`
   justify-content: center;
   gap: 1rem;
   align-items: center;
-  margin: 1rem 0;
+  margin: 0.5rem 0;
 
   button {
     background-color: #2E6B6B;
     color: #fff;
     border: none;
     border-radius: 6px;
-    padding: 0.4rem 0.8rem;
+    padding: 0.4rem 0.9rem;
     cursor: pointer;
     font-weight: 600;
+    font-size: 1rem;
+
+    &:hover {
+      background-color: #1f4d4d;
+    }
   }
 
   span {
-    font-size: 1.2rem;
+    font-size: 1.3rem;
     font-weight: 700;
     color: #2E6B6B;
   }
@@ -123,58 +128,95 @@ const AnoSelector = styled.div`
 
 const CalendarioGrid = styled.div`
   display: grid;
-  grid-template-columns: 90px repeat(12, 1fr);
-  gap: 2px;
-  background-color: #000;
-  padding: 2px;
-  border: 2px solid #000;
-  overflow-x: auto;
-  font-family: Arial, sans-serif;
+  grid-template-columns: ${({ $isMobile }) => ($isMobile ? '1fr' : 'repeat(3, 1fr)')};
+  gap: 1.5rem;
+  width: 100%;
 `;
 
-const HeaderCell = styled.div`
+const MesCard = styled.div`
   background-color: #fff;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  border: 1px solid #e0e0e0;
+  display: flex;
+  flex-direction: column;
+`;
+
+const MesHeader = styled.div`
+  background-color: #2E6B6B;
+  color: #fff;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1rem;
+  padding: 0.6rem;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+`;
+
+const SemanaHeader = styled.div`
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  background-color: #f4f6fa;
+  border-bottom: 1px solid #e0e0e0;
+`;
+
+const DiaSemanaCell = styled.div`
   text-align: center;
   font-weight: 700;
   font-size: 0.75rem;
-  padding: 4px 0;
-  min-width: 28px;
+  padding: 0.4rem 0;
+  color: ${({ $fimSemana }) => ($fimSemana ? '#D32F2F' : '#555')};
 `;
 
-const MesCell = styled.div`
-  background-color: #fff;
-  text-align: right;
-  font-weight: 700;
-  font-size: 0.8rem;
-  padding: 2px 6px;
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  border-right: 2px solid #000;
+const DiasGrid = styled.div`
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  padding: 0.5rem;
+  gap: 2px;
 `;
 
 const DiaCell = styled.div`
-  background-color: ${({ $cor }) => $cor || '#fff'};
+  position: relative;
+  background-color: ${({ $cor }) => $cor || 'transparent'};
   color: ${({ $cor }) => {
     if (!$cor) return '#000';
-    if ($cor === '#1A1A1A' || $cor === '#7B4B2A' || $cor === '#E01414') return '#fff';
+    if ($cor === '#1A1A1A' || $cor === '#7B4B2A' || $cor === '#E01414' || $cor === '#164B8B') return '#fff';
     return '#000';
   }};
   text-align: center;
-  font-size: 0.75rem;
-  padding: 4px 2px;
-  min-height: 22px;
+  font-size: 0.8rem;
+  min-height: 32px;
   display: flex;
   align-items: center;
   justify-content: center;
   font-weight: ${({ $cor }) => ($cor ? 700 : 400)};
+  border-radius: 4px;
+  cursor: ${({ $eventos }) => ($eventos ? 'pointer' : 'default')};
+  transition: transform 0.1s;
+
+  &:hover {
+    transform: scale(1.05);
+    z-index: 2;
+  }
+
+  &::after {
+    content: ${({ $multiplos }) => ($multiplos ? '""' : 'none')};
+    position: absolute;
+    bottom: 2px;
+    right: 2px;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background-color: #000;
+  }
 `;
 
 const Legenda = styled.div`
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
-  margin-top: 1rem;
+  margin-top: 0.5rem;
   justify-content: center;
 `;
 
@@ -182,7 +224,7 @@ const LegendaItem = styled.div`
   display: flex;
   align-items: center;
   gap: 0.4rem;
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   background-color: ${({ $cor }) => $cor};
   color: ${({ $cor }) => ($cor === '#1A1A1A' || $cor === '#7B4B2A' || $cor === '#E01414' ? '#fff' : '#000')};
   padding: 0.3rem 0.6rem;
@@ -201,9 +243,7 @@ const FormBox = styled.form`
   grid-template-columns: ${({ $isMobile }) => ($isMobile ? '1fr' : '1fr 1fr 1fr 1fr 1fr auto')};
   gap: 0.5rem;
   align-items: end;
-  margin-top: 1.5rem;
   width: 100%;
-  max-width: 1200px;
 
   label {
     font-size: 0.75rem;
@@ -232,15 +272,79 @@ const Botao = styled.button`
   font-weight: 600;
   background-color: #2E6B6B;
   color: #fff;
+  transition: background 0.2s;
 
   &:hover {
     background-color: #1f4d4d;
   }
 `;
 
+const ListaEventosAdmin = styled.div`
+  background-color: #fff;
+  border-radius: 12px;
+  padding: 1rem;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  margin-top: 1rem;
+
+  h3 {
+    margin: 0 0 0.8rem 0;
+    color: #2E6B6B;
+    font-size: 1rem;
+  }
+`;
+
+const EventoItem = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.5rem;
+  border-bottom: 1px solid #eee;
+  font-size: 0.85rem;
+
+  &:last-child {
+    border-bottom: none;
+  }
+
+  span {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  .cor {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background-color: ${({ $cor }) => $cor};
+    display: inline-block;
+  }
+
+  button {
+    background-color: #E01414;
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    padding: 0.2rem 0.5rem;
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 600;
+
+    &:hover {
+      background-color: #b00f0f;
+    }
+  }
+`;
+
 function PaginaCalendario(props) {
   const authAxios = useContext(AuthContext);
-  const [eventos, setEventos] = useState(EVENTOS_PADRAO);
+  const [eventosBanco, setEventosBanco] = useState([]);
+  const [eventosOcultos, setEventosOcultos] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('eventosOcultos') || '[]');
+    } catch {
+      return [];
+    }
+  });
   const [ano, setAno] = useState(2026);
   const [form, setForm] = useState({
     titulo: '',
@@ -255,45 +359,67 @@ function PaginaCalendario(props) {
       const token = localStorage.getItem('token');
       if (!token) return false;
       const decoded = JSON.parse(atob(token.split('.')[1]));
-      return (decoded.role || decoded.tipo || decoded.perfil || '').toLowerCase() === 'administrador';
+      const cargo = (decoded.role || decoded.tipo || decoded.perfil || decoded.cargo || '').toLowerCase();
+      if (cargo === 'administrador' || cargo === 'admin') return true;
+      if (decoded.isAdmin === true) return true;
+      return false;
     } catch {
       return false;
     }
   })();
 
   useEffect(() => {
-    const buscar = async () => {
-      try {
-        const response = await authAxios.get(`${API_URL}/calendario`);
-        if (Array.isArray(response.data) && response.data.length > 0) {
-          const doBanco = response.data.map((ev) => ({
-            tipo: ev.tipo,
-            inicio: ev.dataInicio?.slice(0, 10),
-            fim: ev.dataFim ? ev.dataFim.slice(0, 10) : undefined,
-            titulo: ev.titulo,
-          }));
-          setEventos([...EVENTOS_PADRAO, ...doBanco]);
-        }
-      } catch {
-        // mantém só os padrão
+    localStorage.setItem('eventosOcultos', JSON.stringify(eventosOcultos));
+  }, [eventosOcultos]);
+
+  const carregarDoBanco = async () => {
+    try {
+      const response = await authAxios.get(`${API_URL}/calendario`);
+      if (Array.isArray(response.data)) {
+        setEventosBanco(response.data);
       }
-    };
-    buscar();
+    } catch {
+      // mantém vazio
+    }
+  };
+
+  useEffect(() => {
+    carregarDoBanco();
   }, [authAxios]);
+
+  // 🔹 Filtra eventos pelo ano selecionado
+  const eventosAtivos = [
+    ...EVENTOS_PADRAO.filter((ev) => !eventosOcultos.includes(ev.id)),
+    ...eventosBanco.map((ev) => ({
+      id: ev.id || ev._id,
+      tipo: ev.tipo,
+      inicio: ev.dataInicio?.slice(0, 10),
+      fim: ev.dataFim ? ev.dataFim.slice(0, 10) : ev.dataInicio?.slice(0, 10),
+      titulo: ev.titulo,
+      descricao: ev.descricao,
+      doBanco: true,
+    })),
+  ].filter((ev) => {
+    if (!ev.inicio) return false;
+    const anoEvento = Number(ev.inicio.slice(0, 4));
+    return anoEvento === ano;
+  });
 
   const diasNoMes = (ano, mes) => new Date(ano, mes + 1, 0).getDate();
   const primeiroDiaSemana = (ano, mes) => new Date(ano, mes, 1).getDay();
 
-  const eventoNoDia = (ano, mes, dia) => {
+  const eventosNoDia = (ano, mes, dia) => {
     const data = new Date(ano, mes, dia);
-    for (const ev of eventos) {
+    const encontrados = [];
+    for (const ev of eventosAtivos) {
+      if (!ev.inicio) continue;
       const inicio = new Date(ev.inicio + 'T00:00:00');
       const fim = ev.fim ? new Date(ev.fim + 'T00:00:00') : inicio;
       if (data >= inicio && data <= fim) {
-        return ev.tipo;
+        encontrados.push(ev);
       }
     }
-    return null;
+    return encontrados;
   };
 
   const handleChange = (e) => {
@@ -306,18 +432,27 @@ function PaginaCalendario(props) {
     try {
       await authAxios.post(`${API_URL}/calendario`, form);
       setForm({ titulo: '', tipo: 'Saída de Campus', dataInicio: '', dataFim: '', descricao: '' });
-      const response = await authAxios.get(`${API_URL}/calendario`);
-      if (Array.isArray(response.data)) {
-        const doBanco = response.data.map((ev) => ({
-          tipo: ev.tipo,
-          inicio: ev.dataInicio?.slice(0, 10),
-          fim: ev.dataFim ? ev.dataFim.slice(0, 10) : undefined,
-          titulo: ev.titulo,
-        }));
-        setEventos([...EVENTOS_PADRAO, ...doBanco]);
-      }
+      await carregarDoBanco();
     } catch {
       alert('Não foi possível criar o evento.');
+    }
+  };
+
+  const handleRemoverEvento = async (ev) => {
+    if (ev.fixo) {
+      if (window.confirm(`Ocultar o evento padrão "${ev.tipo}"?`)) {
+        setEventosOcultos((prev) => [...prev, ev.id]);
+      }
+      return;
+    }
+
+    if (!window.confirm(`Remover o evento "${ev.titulo || ev.tipo}"?`)) return;
+
+    try {
+      await authAxios.delete(`${API_URL}/calendario/${ev.id}`);
+      await carregarDoBanco();
+    } catch {
+      alert('Não foi possível remover o evento.');
     }
   };
 
@@ -333,38 +468,54 @@ function PaginaCalendario(props) {
           <button onClick={() => setAno((a) => a + 1)}>›</button>
         </AnoSelector>
 
-        <CalendarioGrid>
-          <HeaderCell style={{ borderRight: '2px solid #000' }}>Mês</HeaderCell>
-          {DIAS_SEMANA.map((d, i) => (
-            <HeaderCell key={i}>{d}</HeaderCell>
-          ))}
-
+        <CalendarioGrid $isMobile={props.isMobile}>
           {MESES.map((mesNome, mesIdx) => {
             const total = diasNoMes(ano, mesIdx);
             const offset = primeiroDiaSemana(ano, mesIdx);
             const cells = [];
 
             for (let i = 0; i < offset; i++) {
-              cells.push(<DiaCell key={`vazio-${mesIdx}-${i}`} />);
+              cells.push(<div key={`vazio-${mesIdx}-${i}`} />);
             }
+
             for (let d = 1; d <= total; d++) {
-              const tipo = eventoNoDia(ano, mesIdx, d);
-              const cor = tipo ? CORES_POR_TIPO[tipo] : null;
+              const evs = eventosNoDia(ano, mesIdx, d);
+              const corPrincipal = evs.length > 0 ? CORES_POR_TIPO[evs[0].tipo] : null;
+              const multiplos = evs.length > 1;
+
+              const tooltip = evs
+                .map((e) => `${e.tipo}${e.titulo ? `: ${e.titulo}` : ''}`)
+                .join('\n');
+
               cells.push(
-                <DiaCell key={`dia-${mesIdx}-${d}`} $cor={cor} title={tipo || ''}>
+                <DiaCell
+                  key={`dia-${mesIdx}-${d}`}
+                  $cor={corPrincipal}
+                  $multiplos={multiplos}
+                  $eventos={evs.length > 0}
+                  title={tooltip}
+                >
                   {d}
                 </DiaCell>
               );
             }
+
             while (cells.length % 7 !== 0) {
-              cells.push(<DiaCell key={`fim-${mesIdx}-${cells.length}`} />);
+              cells.push(<div key={`fim-${mesIdx}-${cells.length}`} />);
             }
 
             return (
-              <React.Fragment key={mesNome}>
-                <MesCell>{mesNome}</MesCell>
-                {cells}
-              </React.Fragment>
+              <MesCard key={mesNome}>
+                <MesHeader>{mesNome}</MesHeader>
+                <SemanaHeader>
+                  {DIAS_SEMANA.map((dia, idx) => (
+                    <DiaSemanaCell key={idx} $fimSemana={idx === 0 || idx === 6}>
+                      {dia}
+                    </DiaSemanaCell>
+                  ))}
+                </SemanaHeader>
+                <DiasGrid>{cells}</DiasGrid>
+              </MesCard>
             );
           })}
         </CalendarioGrid>
@@ -378,33 +529,54 @@ function PaginaCalendario(props) {
         </Legenda>
 
         {isAdmin && (
-          <FormBox $isMobile={props.isMobile} onSubmit={handleSubmit}>
-            <div>
-              <label>Título</label>
-              <input name="titulo" value={form.titulo} onChange={handleChange} required />
-            </div>
-            <div>
-              <label>Tipo</label>
-              <select name="tipo" value={form.tipo} onChange={handleChange}>
-                {TIPOS.map((t) => (
-                  <option key={t} value={t}>{t}</option>
-                ))}
-              </select>
-            </div>
-            <div>
-              <label>Início</label>
-              <input type="date" name="dataInicio" value={form.dataInicio} onChange={handleChange} required />
-            </div>
-            <div>
-              <label>Fim (opcional)</label>
-              <input type="date" name="dataFim" value={form.dataFim} onChange={handleChange} />
-            </div>
-            <div>
-              <label>Descrição</label>
-              <input name="descricao" value={form.descricao} onChange={handleChange} />
-            </div>
-            <Botao type="submit">Adicionar</Botao>
-          </FormBox>
+          <>
+            <FormBox $isMobile={props.isMobile} onSubmit={handleSubmit}>
+              <div>
+                <label>Título</label>
+                <input name="titulo" value={form.titulo} onChange={handleChange} required />
+              </div>
+              <div>
+                <label>Tipo</label>
+                <select name="tipo" value={form.tipo} onChange={handleChange}>
+                  {TIPOS.map((t) => (
+                    <option key={t} value={t}>{t}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label>Início</label>
+                <input type="date" name="dataInicio" value={form.dataInicio} onChange={handleChange} required />
+              </div>
+              <div>
+                <label>Fim (opcional)</label>
+                <input type="date" name="dataFim" value={form.dataFim} onChange={handleChange} />
+              </div>
+              <div>
+                <label>Descrição</label>
+                <input name="descricao" value={form.descricao} onChange={handleChange} />
+              </div>
+              <Botao type="submit">Adicionar</Botao>
+            </FormBox>
+
+            <ListaEventosAdmin>
+              <h3>Gerenciar Eventos de {ano} ({eventosAtivos.length})</h3>
+              {eventosAtivos.length === 0 && (
+                <p style={{ color: '#999', fontSize: '0.85rem' }}>Nenhum evento ativo em {ano}.</p>
+              )}
+              {eventosAtivos.map((ev) => (
+                <EventoItem key={ev.id} $cor={CORES_POR_TIPO[ev.tipo] || '#ccc'}>
+                  <span>
+                    <span className="cor" />
+                    <strong>{ev.tipo}</strong> — {ev.inicio} {ev.fim && ev.fim !== ev.inicio ? `até ${ev.fim}` : ''}
+                    {ev.titulo ? ` (${ev.titulo})` : ''}
+                  </span>
+                  <button type="button" onClick={() => handleRemoverEvento(ev)}>
+                    Remover
+                  </button>
+                </EventoItem>
+              ))}
+            </ListaEventosAdmin>
+          </>
         )}
       </Wrapper>
     </Container>

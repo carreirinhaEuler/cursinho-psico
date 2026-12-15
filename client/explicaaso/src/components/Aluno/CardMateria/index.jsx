@@ -1,78 +1,72 @@
+// src/components/Aluno/Materias/index.jsx
 import styled from 'styled-components';
+import { theme } from '../../../styles/theme';
 
 const TituloMateria = styled.h1`
-  font-size: 150%;
-  line-height: 1.1em;
-  color: #32325d;
-  margin-bottom: 0.2em;
+  font-size: 1.15rem;
+  line-height: 1.2em;
+  color: ${theme.colors.primary};
+  font-family: ${theme.fonts.title};
+  margin: 0.6rem 0 0.2rem 0;
+  text-align: center;
 `;
 
 const CardInfo = styled.div`
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
-  padding: 1rem;
-  line-height: 1.5em;
-  height: 4rem;
+  padding: 0 1rem 1rem 1rem;
+  line-height: 1.4em;
+  width: 100%;
+  box-sizing: border-box;
 `;
 
 const CardFrentes = styled.p`
-  font-size: ${props => props.fontSize || '85%'};
-  text-align: inter-word;
+  font-size: ${({ $fontSize }) => $fontSize || '0.85rem'};
+  color: ${theme.colors.textMuted};
+  text-align: center;
+  margin: 0;
 `;
 
 const Card = styled.li`
-  width: ${props => props.isMobile ? '400px' : '100%'};
-  height: ${props => props.isMobile ? '350px' : '100%'};
+  width: ${({ $isMobile }) => ($isMobile ? '100%' : '260px')};
+  min-height: 240px;
   display: flex;
   flex-direction: column;
-  color: black;
-  justify-content: center;
+  justify-content: flex-start;
   align-items: center;
-  background-color: #f8f8f8;
-  border-radius: 6px;
-  text-rendering: optimizeLegibility;
-  box-shadow: 0 20px 40px -14px rgba(0,0,0,0.25);
-  transition: transform 0.5s;
-  -webkit-transition: transform 0.5s;
-  font-family: 'Raleway',Sans-serif;
-  overflow: auto;
-  font-size: 20px;
-  position: relative;
+  background-color: ${theme.colors.surface};
+  border-radius: ${theme.radii.lg};
+  border-left: 6px solid ${theme.colors.secondary};
+  box-shadow: ${theme.shadows.sm};
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  font-family: ${theme.fonts.body};
+  overflow: hidden;
+  cursor: pointer;
 
   &:hover {
-    cursor: pointer;
-    transform: scale(1.1);
-    -webkit-transform: scale(1.1);
+    transform: translateY(-4px);
+    box-shadow: ${theme.shadows.md};
   }
 `;
 
 const ImgCard = styled.img`
-  width: ${props => props.isMobile ? '100%' : '100%'};
-  height: ${props => props.isMobile ? '55%' : '100%'};
-  border-radius: 6px 6px 0px 0px;
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  max-width: 900px;
-  max-height: 600px;
+  width: 100%;
+  height: 130px;
+  border-radius: ${theme.radii.lg} ${theme.radii.lg} 0 0;
+  object-fit: cover;
+  background-color: #f0f0f0;
 `;
 
 function CardMateria(props) {
-  // criando uma string com os nomes das frentes da materia
-  const f = props.frentes.map(frt => frt.nomeFrente).join(' | ');
+  const f = (props.frentes || []).map((frt) => frt.nomeFrente).join(' | ');
 
   return (
-    <Card isMobile={props.isMobile}>
-      <ImgCard 
-        src={`${props.imgSrc}`} 
-        alt={props.materia} 
-        isMobile={props.isMobile} 
-      />
-      <TituloMateria>{props.materia}</TituloMateria> 
+    <Card $isMobile={props.isMobile}>
+      <ImgCard src={props.imgSrc} alt={props.materia} />
+      <TituloMateria>{props.materia}</TituloMateria>
       <CardInfo>
-        {/* Passando o tamanho da fonte como prop */}
-        <CardFrentes fontSize={props.fontesSize}>{f}</CardFrentes> 
+        <CardFrentes $fontSize={props.fontesSize}>{f}</CardFrentes>
       </CardInfo>
     </Card>
   );

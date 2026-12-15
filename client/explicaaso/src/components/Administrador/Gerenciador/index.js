@@ -1,268 +1,325 @@
-import React, { useState, useContext } from 'react';
+// src/components/Administrador/Alunos/GerenciadorAlunos.js
+import React, { useEffect, useState, useContext } from 'react';
 import styled from 'styled-components';
 import { AuthContext } from '../../../App';
 import { API_URL } from '../../../services/api';
 
-const Container = styled.div`
-  width: 100%;
+const Box = styled.div`
+  background: #fff;
+  border-radius: 12px;
+  padding: 1.5rem;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
 `;
 
-const Botao_aprovar = styled.button`
-  cursor: pointer;
-  color: white;
-  transition: background-color 0.3s ease;
-  padding: 1rem 1.5rem;
-  margin: 1rem;
-  background-color: #68A84C;
-  border: none;
-  border-radius: 0.75rem;
-  text-align: center;
-  height: 50px;
+const Secao = styled.div`
+  margin-bottom: 2rem;
 
-  &:hover {
-    background-color: #56913d;
+  h3 {
+    color: #2E6B6B;
+    margin-bottom: 0.5rem;
   }
 `;
 
-const Botao_remover = styled.button`
-  cursor: pointer;
-  color: white;
-  transition: color 0.3s ease, background-color 0.3s ease;
-  padding: 1rem 1.5rem;
-  margin: 1rem;
-  background-color: #dc3545;
-  border: none;
-  border-radius: 0.75rem;
-  text-align: center;
-  height: 50px;
+const ControleMatricula = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: #FAFAF5;
+  padding: 1rem;
+  border-radius: 8px;
+  border-left: 4px solid #2E6B6B;
+  margin-bottom: 1rem;
 
-  &:hover {
-    color: white;
-    background-color: #c82333;
+  .linha-datas {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
   }
-`;
 
-const CadastroListStyled = styled.ul`
-  list-style: none;
-  margin: 0 auto;
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-gap: 8px;
-  align-items: center;
-  width: 100%;
-  max-width: 1200px;
-  padding: 0 5%;
-  box-sizing: border-box;
-`;
-
-const CadastroItem = styled.li`
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  grid-auto-rows: minmax(30px, auto);
-  grid-gap: 10px;
-  align-items: center;
-  padding: 10px;
-  border-bottom: 1px solid #ccc;
-
-  @media (max-width: 768px) {
-    grid-template-columns: 1fr;
+  label {
     display: flex;
     flex-direction: column;
-    align-items: stretch;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #2E6B6B;
+    gap: 0.25rem;
+  }
+
+  input[type="date"] {
+    padding: 0.4rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 0.85rem;
   }
 `;
 
-const CadastroFormat = styled.span`
-  grid-column: 1;
-  margin-right: 10px;
+const Tabela = styled.table`
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
 
-  @media (max-width: 768px) {
-    margin-right: 0;
-    font-size: 0.9rem;
+  th, td {
+    padding: 0.5rem;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+  }
+
+  th {
+    background: #f4f6fa;
+    color: #333;
   }
 `;
 
-const CadastroSub = styled.span`
-  grid-column: 2;
-  font-weight: bold;
-  margin-right: 10px;
-  overflow-wrap: break-word;
-  word-break: break-all;
-
-  @media (max-width: 768px) {
-    margin-right: 0;
-    font-size: 0.9rem;
-  }
-`;
-
-const Acoes = styled.div`
-  grid-column: 3;
-  justify-self: end;
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-`;
-
-const StatusTag = styled.span`
-  font-size: 0.7rem;
-  font-weight: 700;
-  text-transform: uppercase;
+const Badge = styled.span`
   padding: 0.2rem 0.5rem;
   border-radius: 4px;
-  color: #fff;
-  margin-left: 0.5rem;
-  background-color: ${({ $status }) => {
-    if ($status === 'aprovado') return '#68A84C';
-    if ($status === 'rejeitado') return '#dc3545';
-    return '#6c757d';
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: ${({ $status }) => {
+    switch ($status) {
+      case 'inscrito': return '#F5C400';
+      case 'em_espera': return '#A8D1F0';
+      case 'chamado': return '#F28B82';
+      case 'matriculado': return '#68A84C';
+      default: return '#D9D9D9';
+    }
   }};
 `;
 
-const ConfirmacaoContainer = styled.div`
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background-color: #fff;
-  border-top: 6px solid #68A84C;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
-  z-index: 1000;
-  color: #333;
-  max-width: 90%;
-`;
-
-const ConfirmacaoTitulo = styled.h2`
-  color: #2E6B6B;
-  font-family: 'Crete Round', serif;
-  margin-bottom: 10px;
-`;
-
-const ConfirmacaoBotoes = styled.div`
-  display: flex;
-  justify-content: space-around;
-  margin-top: 20px;
-  gap: 1rem;
-`;
-
-const BotaoConfirmacao = styled.button`
-  color: ${({ $cancelar }) => ($cancelar ? '#2E6B6B' : 'white')};
-  background-color: ${({ $cancelar }) => ($cancelar ? '#F2E8D5' : '#dc3545')};
+const Botao = styled.button`
+  background: #2E6B6B;
+  color: #fff;
   border: none;
-  padding: 10px 20px;
+  border-radius: 6px;
+  padding: 0.35rem 0.7rem;
   cursor: pointer;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 600;
-  text-transform: uppercase;
-  border-radius: 8px;
-  transition: background-color 0.3s ease;
+  font-size: 0.75rem;
+  margin-right: 0.3rem;
 
-  &:hover {
-    background-color: ${({ $cancelar }) => ($cancelar ? '#e6d8bd' : '#c82333')};
-  }
-
-  @media (max-width: 600px) {
-    padding: 7px 14px;
-    width: 45%;
-    align-self: center;
-  }
+  &:hover { background: #1f4d4d; }
 `;
 
-const PessoaList = ({ items }) => {
-  const [mostrarConfirmacao, setMostrarConfirmacao] = useState(false);
-  const [usuarioParaDeletar, setUsuarioParaDeletar] = useState(null);
+function GerenciadorAlunos({ ano, configMatricula, onAtualizarConfig }) {
   const authAxios = useContext(AuthContext);
+  const [alunos, setAlunos] = useState([]);
+  const [dataAbertura, setDataAbertura] = useState('');
+  const [dataEncerramento, setDataEncerramento] = useState('');
 
-  const Confirmacao = (usuario) => {
-    setUsuarioParaDeletar(usuario);
-    setMostrarConfirmacao(true);
-  };
-
-  const confirmarDelecao = async () => {
-    try {
-      const response = await authAxios.delete(
-        `${API_URL}/user/delete/${usuarioParaDeletar._id}`
+  // Preenche as datas a partir da configuração atual
+  useEffect(() => {
+    if (configMatricula) {
+      setDataAbertura(
+        configMatricula.dataAbertura
+          ? configMatricula.dataAbertura.slice(0, 10)
+          : new Date().toISOString().slice(0, 10)
       );
-      if (response.status === 200) {
-        window.location.reload();
-      }
-    } catch (error) {
-      console.error(error);
+      setDataEncerramento(
+        configMatricula.dataEncerramento
+          ? configMatricula.dataEncerramento.slice(0, 10)
+          : ''
+      );
+    }
+  }, [configMatricula]);
+
+  const carregar = async () => {
+    try {
+      const res = await authAxios.get(`${API_URL}/matricula/alunos/${ano}`);
+      setAlunos(res.data);
+    } catch {
+      setAlunos([]);
     }
   };
 
-  const cancelarDelecao = () => {
-    setMostrarConfirmacao(false);
-    setUsuarioParaDeletar(null);
+  useEffect(() => {
+    carregar();
+  }, [ano, authAxios]);
+
+  const ativos = alunos.filter((a) => a.status === 'matriculado');
+  const tabelaPontuacao = alunos
+    .filter((a) => a.status === 'inscrito')
+    .sort((a, b) => b.pontuacao - a.pontuacao);
+  const listaEspera = alunos
+    .filter((a) => a.status === 'em_espera')
+    .sort((a, b) => a.ordemEnvio - b.ordemEnvio);
+  const chamados = alunos.filter((a) => a.status === 'chamado');
+
+  const abrirInscricoes = async () => {
+    if (!dataEncerramento) {
+      alert('Defina a data de encerramento antes de abrir as inscrições.');
+      return;
+    }
+    try {
+      await authAxios.put(`${API_URL}/matricula/config/${ano}`, {
+        inscricoesAbertas: true,
+        dataAbertura: dataAbertura || new Date().toISOString(),
+        dataEncerramento: dataEncerramento,
+        modoPosEncerramento: configMatricula?.modoPosEncerramento || 'lista_espera',
+      });
+      onAtualizarConfig();
+    } catch (err) {
+      alert('Não foi possível abrir as inscrições.');
+    }
   };
 
-  const aprovarProfessor = async (id) => {
+  const encerrarInscricoes = async () => {
     try {
-      const response = await authAxios.patch(
-        `${API_URL}/user/aprovarProfessor/${id}`,
-        { status: 'aprovado' }
-      );
-      if (response.status === 200) {
-        window.location.reload();
-      }
-    } catch (error) {
-      console.error(error);
+      await authAxios.put(`${API_URL}/matricula/config/${ano}`, {
+        inscricoesAbertas: false,
+        dataAbertura: configMatricula?.dataAbertura || dataAbertura,
+        dataEncerramento: configMatricula?.dataEncerramento || dataEncerramento,
+        modoPosEncerramento: configMatricula?.modoPosEncerramento || 'lista_espera',
+      });
+      onAtualizarConfig();
+    } catch (err) {
+      alert('Não foi possível encerrar as inscrições.');
     }
   };
 
   return (
-    <Container>
-      <CadastroListStyled>
-        {items.map((item, index) => (
-          <CadastroItem key={item._id || index}>
-            <CadastroFormat>
-              {item.nome} {item.sobrenome}
-              {item.tipo === 'professor' && (
-                <StatusTag $status={item.statusProfessor}>
-                  {item.statusProfessor}
-                </StatusTag>
-              )}
-            </CadastroFormat>
-            <CadastroSub style={{ gridColumn: '2 / 3', marginLeft: '30px' }}>
-              {item.email}
-            </CadastroSub>
-            <Acoes>
-              {item.tipo === 'professor' && item.statusProfessor !== 'aprovado' && (
-                <Botao_aprovar onClick={() => aprovarProfessor(item._id)}>
-                  Aprovar
-                </Botao_aprovar>
-              )}
-              <Botao_remover onClick={() => Confirmacao(item)}>
-                Remover
-              </Botao_remover>
-            </Acoes>
-          </CadastroItem>
-        ))}
-      </CadastroListStyled>
+    <Box>
+      <Secao>
+        <h2>Gestão de Matrículas — {ano}</h2>
 
-      {mostrarConfirmacao && (
-        <ConfirmacaoContainer>
-          <ConfirmacaoTitulo>Confirmar Exclusão</ConfirmacaoTitulo>
-          <p>
-            Tem certeza de que deseja excluir {usuarioParaDeletar?.nome}{' '}
-            {usuarioParaDeletar?.sobrenome}?
-          </p>
-          <ConfirmacaoBotoes>
-            <BotaoConfirmacao $cancelar onClick={cancelarDelecao}>
-              Cancelar
-            </BotaoConfirmacao>
-            <BotaoConfirmacao onClick={confirmarDelecao}>
-              Excluir
-            </BotaoConfirmacao>
-          </ConfirmacaoBotoes>
-        </ConfirmacaoContainer>
+        <ControleMatricula>
+          <div>
+            <strong>Status:</strong>{' '}
+            {configMatricula?.inscricoesAbertas ? 'ABERTAS' : 'ENCERRADAS'}
+          </div>
+
+          <div className="linha-datas">
+            <label>
+              Data de abertura
+              <input
+                type="date"
+                value={dataAbertura}
+                onChange={(e) => setDataAbertura(e.target.value)}
+              />
+            </label>
+            <label>
+              Data de encerramento
+              <input
+                type="date"
+                value={dataEncerramento}
+                onChange={(e) => setDataEncerramento(e.target.value)}
+              />
+            </label>
+          </div>
+
+          {configMatricula?.inscricoesAbertas ? (
+            <Botao onClick={encerrarInscricoes}>Encerrar Inscrições</Botao>
+          ) : (
+            <Botao onClick={abrirInscricoes}>Abrir Inscrições</Botao>
+          )}
+        </ControleMatricula>
+      </Secao>
+
+      <Secao>
+        <h3>Alunos Ativos ({ativos.length})</h3>
+        <Tabela>
+          <thead>
+            <tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Status</th></tr>
+          </thead>
+          <tbody>
+            {ativos.map((a) => (
+              <tr key={a._id}>
+                <td>{a.nome}</td>
+                <td>{a.email}</td>
+                <td>{a.telefone}</td>
+                <td><Badge $status={a.status}>Matriculado</Badge></td>
+              </tr>
+            ))}
+          </tbody>
+        </Tabela>
+      </Secao>
+
+      <Secao>
+        <h3>Tabela de Pontuação ({tabelaPontuacao.length})</h3>
+        <Tabela>
+          <thead>
+            <tr><th>Posição</th><th>Nome</th><th>Pontuação</th><th>Ação</th></tr>
+          </thead>
+          <tbody>
+            {tabelaPontuacao.map((a, idx) => (
+              <tr key={a._id}>
+                <td>{idx + 1}º</td>
+                <td>{a.nome}</td>
+                <td>{a.pontuacao}</td>
+                <td>
+                  <Botao
+                    onClick={async () => {
+                      await authAxios.post(`${API_URL}/matricula/chamar/${a._id}`);
+                      carregar();
+                    }}
+                  >
+                    Chamar
+                  </Botao>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Tabela>
+      </Secao>
+
+      <Secao>
+        <h3>Lista de Espera ({listaEspera.length})</h3>
+        <Tabela>
+          <thead>
+            <tr><th>Ordem</th><th>Nome</th><th>E-mail</th><th>Ação</th></tr>
+          </thead>
+          <tbody>
+            {listaEspera.map((a) => (
+              <tr key={a._id}>
+                <td>{a.ordemEnvio}º</td>
+                <td>{a.nome}</td>
+                <td>{a.email}</td>
+                <td>
+                  <Botao
+                    onClick={async () => {
+                      await authAxios.post(`${API_URL}/matricula/chamar/${a._id}`);
+                      carregar();
+                    }}
+                  >
+                    Chamar
+                  </Botao>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </Tabela>
+      </Secao>
+
+      {chamados.length > 0 && (
+        <Secao>
+          <h3>Aguardando Confirmação ({chamados.length})</h3>
+          <Tabela>
+            <thead>
+              <tr><th>Nome</th><th>Telefone</th><th>Ação</th></tr>
+            </thead>
+            <tbody>
+              {chamados.map((a) => (
+                <tr key={a._id}>
+                  <td>{a.nome}</td>
+                  <td>{a.telefone}</td>
+                  <td>
+                    <Botao
+                      onClick={async () => {
+                        await authAxios.put(`${API_URL}/matricula/confirmar/${a._id}`, {
+                          comprovanteUrl: 'confirmado-manualmente',
+                        });
+                        carregar();
+                      }}
+                    >
+                      Confirmar Matrícula
+                    </Botao>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </Tabela>
+        </Secao>
       )}
-    </Container>
+    </Box>
   );
-};
+}
 
-export default PessoaList;
+export default GerenciadorAlunos;

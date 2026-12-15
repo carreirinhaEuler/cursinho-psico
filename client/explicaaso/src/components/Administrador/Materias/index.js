@@ -1,4 +1,4 @@
-// client/src/components/Administrador/Materias/index.js
+// src/components/Administrador/Materias/index.js
 import React, { useEffect, useState, useContext } from 'react';
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
@@ -13,10 +13,28 @@ const Container = styled.div`
   box-sizing: border-box;
 `;
 
+const HeaderLinha = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+`;
+
 const Titulo = styled.h2`
   color: #2E6B6B;
   font-family: 'Crete Round', serif;
-  margin: 0 0 1.5rem 0;
+  margin: 0;
+`;
+
+const BadgeAno = styled.span`
+  background-color: #2E6B6B;
+  color: #fff;
+  font-size: 0.85rem;
+  font-weight: 700;
+  padding: 0.3rem 0.7rem;
+  border-radius: 6px;
 `;
 
 const Lista = styled.div`
@@ -147,7 +165,6 @@ const BotaoAdicionar = styled(Link)`
   padding: 0.7rem 1.2rem;
   border-radius: 8px;
   font-weight: 600;
-  margin-bottom: 1.5rem;
   transition: background-color 0.2s;
 
   &:hover {
@@ -203,7 +220,7 @@ const ToggleFrentes = styled.button`
   }
 `;
 
-function AdminMaterias() {
+function AdminMaterias({ ano = new Date().getFullYear() }) {
   const authAxios = useContext(AuthContext);
   const [materias, setMaterias] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -212,7 +229,9 @@ function AdminMaterias() {
   const carregar = async () => {
     setCarregando(true);
     try {
-      const res = await authAxios.get(`${API_URL}/materias/listMat`);
+      const res = await authAxios.get(`${API_URL}/materias/listMat`, {
+        params: { ano },
+      });
       setMaterias(res.data || []);
     } catch (err) {
       console.error('Erro ao listar matérias:', err);
@@ -223,12 +242,14 @@ function AdminMaterias() {
 
   useEffect(() => {
     carregar();
-  }, []);
+  }, [ano]);
 
   const removerMateria = async (nome) => {
-    if (!window.confirm(`Remover a matéria "${nome}" e todas as suas frentes/PDFs?`)) return;
+    if (!window.confirm(`Remover a matéria "${nome}" (ano ${ano}) e todas as suas frentes/PDFs?`)) return;
     try {
-      await authAxios.delete(`${API_URL}/materias/delete/${nome}`);
+      await authAxios.delete(`${API_URL}/materias/delete/${nome}`, {
+        params: { ano },
+      });
       carregar();
     } catch (err) {
       console.error('Erro ao remover matéria:', err);
@@ -245,6 +266,7 @@ function AdminMaterias() {
     try {
       await authAxios.put(`${API_URL}/materias/update/${mat.nome}`, {
         imagem: nova.trim() || 'default',
+        ano,
       });
       carregar();
     } catch (err) {
@@ -262,16 +284,19 @@ function AdminMaterias() {
 
   return (
     <Container>
-      <Titulo>Matérias cadastradas</Titulo>
+      <HeaderLinha>
+        <Titulo>Matérias cadastradas</Titulo>
+        <BadgeAno>Ano: {ano}</BadgeAno>
+      </HeaderLinha>
 
-      <BotaoAdicionar to="/pagina-cadastro-materia">
-        <IoMdAddCircle size={18} /> Cadastrar nova matéria
+      <BotaoAdicionar to={`/pagina-cadastro-materia?ano=${ano}`}>
+        <IoMdAddCircle size={18} /> Cadastrar nova matéria ({ano})
       </BotaoAdicionar>
 
       {carregando ? (
         <Vazio>Carregando matérias...</Vazio>
       ) : materias.length === 0 ? (
-        <Vazio>Nenhuma matéria cadastrada ainda.</Vazio>
+        <Vazio>Nenhuma matéria cadastrada para {ano} ainda.</Vazio>
       ) : (
         <Lista>
           {materias.map((mat) => {
@@ -291,10 +316,10 @@ function AdminMaterias() {
                     </MateriaNome>
                   </MateriaInfo>
                   <Acoes>
-                    <BotaoLink to={`/pagina-aluno/${mat.nome}`}>
+                    <BotaoLink to={`/pagina-aluno/${mat.nome}?ano=${ano}`}>
                       Ver frentes / PDFs
                     </BotaoLink>
-                    <BotaoLink to={`/pagina-cadastro-frentes/${mat.nome}/adicionar`}>
+                    <BotaoLink to={`/pagina-cadastro-frentes/${mat.nome}/adicionar?ano=${ano}`}>
                       + Frente
                     </BotaoLink>
                     <BotaoAcao onClick={() => alterarImagem(mat)}>

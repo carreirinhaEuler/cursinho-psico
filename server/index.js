@@ -1,6 +1,6 @@
 // server/index.js
 import dotenv from 'dotenv';
-dotenv.config(); // ⚠️ precisa vir ANTES de qualquer import que leia process.env no topo
+dotenv.config();
 
 import express from 'express';
 import cors from 'cors';
@@ -11,11 +11,14 @@ import blogRoutes from './routes/blog.routes.js';
 import noticiaRoutes from './routes/noticia.routes.js';
 import materiaRoutes from './routes/materia.routes.js';
 import calendarioRoutes from './routes/calendario.routes.js';
+import matriculaRoutes from './routes/matricula.routes.js';
+import gesRoutes from './routes/ges.routes.js';
+import simuladosRoutes from './routes/simulados.routes.js';
 
 import db from './config/dbConnect.js';
 
 // ═══════════════════════════════════════════════════
-// VALIDAÇÃO DE ENV (falha rápido se faltar)
+// VALIDAÇÃO DE ENV
 // ═══════════════════════════════════════════════════
 const obrigatorias = ['DB_CONNECTION_STRING', 'SECRET'];
 const faltando = obrigatorias.filter((k) => !process.env[k]);
@@ -48,16 +51,13 @@ conectaDB();
 const app = express();
 const PORT = process.env.PORT || 3003;
 
-// Suporta múltiplas origens separadas por vírgula no CORS_ORIGIN
 const ORIGINS = (process.env.CORS_ORIGIN || 'http://localhost:3000,http://localhost:3001')
   .split(',')
   .map((o) => o.trim())
   .filter(Boolean);
 
-// middlewares — ORDEM IMPORTA
 app.use(cors({
   origin: (origin, callback) => {
-    // Permite requisições sem origin (ex.: curl, Postman, health check)
     if (!origin) return callback(null, true);
     if (ORIGINS.includes(origin)) return callback(null, true);
     return callback(new Error(`Not allowed by CORS: ${origin}`));
@@ -69,7 +69,7 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(express.static('public'));
 
 // ═══════════════════════════════════════════════════
-// HEALTH CHECK (útil para debug)
+// HEALTH CHECK
 // ═══════════════════════════════════════════════════
 app.get('/health', (_req, res) => {
   res.json({ ok: true, uptime: process.uptime() });
@@ -84,6 +84,9 @@ app.use('/blog', blogRoutes);
 app.use('/noticia', noticiaRoutes);
 app.use('/materias', materiaRoutes);
 app.use('/calendario', calendarioRoutes);
+app.use('/matricula', matriculaRoutes);
+app.use('/ges', gesRoutes);
+app.use('/simulados', simuladosRoutes);
 
 // ═══════════════════════════════════════════════════
 // 404 + error handler global
@@ -98,12 +101,11 @@ app.use((err, _req, res, _next) => {
 });
 
 // ═══════════════════════════════════════════════════
-// LISTEN — ajustado para produção (Render)
+// LISTEN
 // ═══════════════════════════════════════════════════
 const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Servidor ouvindo em http://0.0.0.0:${PORT}`);
 });
 
-// Adicione estas linhas para corrigir o 502 intermitente
-server.keepAliveTimeout = 120000; // 120 segundos
-server.headersTimeout = 120000;   // 120 segundos
+server.keepAliveTimeout = 120000;
+server.headersTimeout = 120000;

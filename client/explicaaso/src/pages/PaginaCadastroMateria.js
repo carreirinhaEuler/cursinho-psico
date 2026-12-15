@@ -3,7 +3,7 @@ import React, { useState, useContext } from 'react';
 import styled, { css } from 'styled-components';
 import { IoAddCircle, IoRemoveCircle } from "react-icons/io5";
 import { MdLibraryAdd } from "react-icons/md";
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AuthContext } from '../App';
 import { API_URL } from '../services/api';
 
@@ -156,6 +156,10 @@ function PaginaCadastroMateria() {
   const [feedbackSucesso, setFeedbackSucesso] = useState('');
   const authAxios = useContext(AuthContext);
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+
+  // 🔹 Lê o ano da URL; se não vier, usa o ano atual
+  const ano = Number(searchParams.get('ano')) || new Date().getFullYear();
 
   const handleFrenteChange = (index, field, value) => {
     const newFrentes = [...frentes];
@@ -188,6 +192,7 @@ function PaginaCadastroMateria() {
           nome: nomeMateria,
           imagem: imagemLogo.trim() || 'default',
           frentes: frentesFormatadas,
+          ano,
         },
         { headers: { 'Content-Type': 'application/json' } }
       );
@@ -197,7 +202,7 @@ function PaginaCadastroMateria() {
         setImagemLogo('');
         setFrentes([{ nome: '', imagemLogo: '' }]);
         setFeedbackSucesso('Matéria adicionada com sucesso!');
-        navigate('/pagina-administrador');
+        navigate(`/pagina-administrador?ano=${ano}`);
       }
     } catch (error) {
       console.error('Erro ao enviar o formulário:', error);
@@ -210,7 +215,7 @@ function PaginaCadastroMateria() {
   return (
     <FormContainer>
       <Formulario onSubmit={handleAdicionarMateria}>
-        <CadastroTitulo>Cadastro de Nova Matéria</CadastroTitulo>
+        <CadastroTitulo>Cadastro de Nova Matéria ({ano})</CadastroTitulo>
 
         <MateriaSection>
           <Label htmlFor="nomeMateria">Nome da Matéria:</Label>
