@@ -1,4 +1,3 @@
-import LogoUsp from '../LogoUsp';
 import LogoExpliCaaso from '../LogoExpliCaaso';
 import styled from 'styled-components';
 
@@ -12,7 +11,6 @@ const LogosHeaderContainer = styled.div`
 function LogosHeader(props) {
   return (
     <LogosHeaderContainer>
-      {!props.isMobile && <LogoUsp/>}
       <LogoExpliCaaso/>
     </LogosHeaderContainer>
   );

@@ -14,7 +14,7 @@ const PageContainer = styled.div`
   width: 100%;
   padding: ${({ $isMobile }) => ($isMobile ? '1rem' : '2rem')};
   box-sizing: border-box;
-  background-color: #f0f4f8;
+  background-color: #FAFAF5;
 `;
 
 const Card = styled.form`
@@ -24,6 +24,7 @@ const Card = styled.form`
   width: ${({ $isMobile }) => ($isMobile ? '100%' : '520px')};
   max-width: 100%;
   background-color: #fff;
+  border-top: 8px solid #68A84C;
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
   padding: ${({ $isMobile }) => ($isMobile ? '1.25rem' : '2rem')};
@@ -31,14 +32,14 @@ const Card = styled.form`
 `;
 
 const Titulo = styled.h1`
-  color: #003466;
+  color: #2E6B6B;
   font-size: ${({ $isMobile }) => ($isMobile ? '1.4rem' : '1.8rem')};
   margin: 0;
-  font-family: 'Raleway', sans-serif;
+  font-family: 'Crete Round', serif;
 `;
 
 const Subtitulo = styled.p`
-  color: #4a5568;
+  color: #666;
   font-size: ${({ $isMobile }) => ($isMobile ? '0.85rem' : '0.95rem')};
   margin: 0 0 0.5rem 0;
   line-height: 1.4;
@@ -49,7 +50,7 @@ const Botao = styled.button`
   height: 48px;
   border: none;
   border-radius: 8px;
-  background-color: #003466;
+  background-color: #2E6B6B;
   color: #fff;
   font-size: 1rem;
   font-weight: 600;
@@ -57,7 +58,7 @@ const Botao = styled.button`
   transition: background-color 0.2s ease, opacity 0.2s ease;
 
   &:hover:not(:disabled) {
-    background-color: #002549;
+    background-color: #68A84C;
   }
 
   &:disabled {
@@ -67,19 +68,28 @@ const Botao = styled.button`
 `;
 
 const LinkLogin = styled.p`
-  color: #4a5568;
+  color: #666;
   font-size: 0.9rem;
   text-align: center;
   margin: 0;
 
   a {
-    color: #003466;
+    color: #2E6B6B;
     font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      color: #68A84C;
+      text-decoration: underline;
+    }
   }
 `;
 
 const Mensagem = styled.p`
-  color: ${({ $erro }) => ($erro ? '#c82333' : '#28a745')};
+  color: ${({ $erro }) => ($erro ? '#c82333' : '#2E6B6B')};
+  background-color: ${({ $erro }) => ($erro ? '#fdecea' : '#F2E8D5')};
+  border-radius: 8px;
+  padding: 0.6rem;
   font-size: 0.9rem;
   font-weight: 600;
   text-align: center;
@@ -103,7 +113,6 @@ function CadastroProfessor({ isMobile }) {
   const [mensagem, setMensagem] = useState({ texto: '', erro: false });
   const [enviando, setEnviando] = useState(false);
 
-  // Busca a lista de matérias no server
   useEffect(() => {
     axios
       .get('http://localhost:3003/materias/listMat')
@@ -115,7 +124,6 @@ function CadastroProfessor({ isMobile }) {
 
   const atualizar = (campo, valor) => {
     setForm((prev) => ({ ...prev, [campo]: valor }));
-    // limpa o erro daquele campo ao digitar
     setErros((prev) => {
       if (!prev[campo]) return prev;
       const copia = { ...prev };

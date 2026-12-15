@@ -5,7 +5,7 @@ const NavigationHeaderContainer = styled.ul`
   display: flex;
   flex-direction: row;
   align-items: center;
-  color: #FFF;
+  color: #FAFAF5;
   padding: 0;
   margin: 0 auto;
   width: 100%;
@@ -14,7 +14,7 @@ const NavigationHeaderContainer = styled.ul`
 
 const NavigationItem = styled(Link)`
   font-size: 18px;
-  color: #FFF;
+  color: #FAFAF5;
   text-decoration: none;
   text-align: center;
   height: 40px;
@@ -32,16 +32,16 @@ const NavigationItem = styled(Link)`
   }
 
   &:hover {
-    background-color: #FFCC00;
-    color: #282828;
-    border-color: #FFCC00;
+    background-color: #2E6B6B;
+    color: #FAFAF5;
+    border-color: #2E6B6B;
     font-weight: 600;
   }
 
   &.active {
-    background-color: #FFCC00;
-    color: #282828;
-    border-color: #FFCC00;
+    background-color: #2E6B6B;
+    color: #FAFAF5;
+    border-color: #2E6B6B;
     font-weight: 600;
   }
 `;

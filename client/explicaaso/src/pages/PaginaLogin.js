@@ -1,78 +1,83 @@
+// client/src/pages/PaginaLogin.js
 import InputComponent from "../components/Login/InputComponent/InputComponent";
 import styled from 'styled-components';
 import axios from "axios";
 import { useState } from "react";
 import { useNavigate, Link } from 'react-router-dom';
 
-// ⚠️ Centralize aqui (ou importe de services/api.js se existir)
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3003';
-
-// ═══════════════════════════════════════════════════════════
-// ESTILOS
-// ═══════════════════════════════════════════════════════════
 
 const ContainerPag = styled.div`
   width: 100%;
+  min-height: 100vh;
   display: flex;
   flex-direction: column;
   align-items: center;
+  background-color: #FAFAF5;
 `;
 
 const LoginContainer = styled.form`
   display: flex;
-  background-color: #003466;
-  width: ${({ $isMobile }) => ($isMobile ? '80%' : '500px')};
-  border-radius: 8px;
+  background-color: #fff;
+  border-top: 8px solid #68A84C;
+  border-radius: 12px;
+  width: ${({ $isMobile }) => ($isMobile ? '85%' : '500px')};
   flex-direction: column;
   align-items: center;
   margin: 70px 0 50px 0;
+  padding: 24px 0 10px 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
 `;
 
 const LoginTitulo = styled.h1`
-  color: white;
+  color: #2E6B6B;
+  font-family: "Crete Round", serif;
   font-size: 36px;
+  margin: 0 0 20px 0;
 `;
 
 const MensagemErro = styled.p`
-  color: #ffcc00;
+  color: #c82333;
   font-size: 14px;
-  margin-top: 10px;
+  margin: 10px 0 0 0;
   text-align: center;
   max-width: 90%;
+  font-weight: 600;
 `;
 
 const Submit = styled.button`
-  width: 30%;
+  width: 50%;
   border: none;
   border-radius: 8px;
-  background-color: ${({ disabled }) => (disabled ? '#8899aa' : '#FFCC00')};
-  font-size: 20px;
+  background-color: ${({ disabled }) => (disabled ? '#a0b0b0' : '#2E6B6B')};
+  font-size: 18px;
   font-weight: 600;
-  color: #003466;
-  height: 40px;
-  margin: 0 0 20px 0;
-  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.2);
-  transition: box-shadow 0.3s ease;
+  color: #fff;
+  height: 44px;
+  margin: 10px 0 20px 0;
+  box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.15);
+  transition: background-color 0.3s ease, transform 0.2s ease;
   cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
 
   &:hover {
-    box-shadow: ${({ disabled }) =>
-      disabled ? '0px 4px 8px rgba(0, 0, 0, 0.2)' : '0px 8px 16px rgba(0, 0, 0, 0.2)'};
-    color: ${({ disabled }) => (disabled ? '#003466' : '#FFEFD5')};
+    background-color: ${({ disabled }) => (disabled ? '#a0b0b0' : '#68A84C')};
+    transform: ${({ disabled }) => (disabled ? 'none' : 'translateY(-1px)')};
   }
 `;
 
 const LinkAcao = styled.p`
-  color: white;
+  color: #666;
   font-size: 14px;
   margin: 6px 0;
 
   a {
-    color: #ffcc00;
+    color: #2E6B6B;
     font-weight: 600;
     text-decoration: none;
 
     &:hover {
+      color: #68A84C;
       text-decoration: underline;
     }
   }
@@ -82,12 +87,8 @@ const RodapeLinks = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
 `;
-
-// ═══════════════════════════════════════════════════════════
-// COMPONENTE
-// ═══════════════════════════════════════════════════════════
 
 function PaginaLogin(props) {
   const [email, setEmail] = useState('');
@@ -115,7 +116,6 @@ function PaginaLogin(props) {
         { headers: { 'Content-Type': 'application/json' } }
       );
 
-      // Só chega aqui se status for 2xx
       const { token, usuario } = response.data;
 
       if (!token || !usuario) {
@@ -123,11 +123,9 @@ function PaginaLogin(props) {
         return;
       }
 
-      // Limpa o form
       setEmail('');
       setSenha('');
 
-      // Salva sessão
       localStorage.setItem('token', token);
       localStorage.setItem('usuario', JSON.stringify(usuario));
       if (usuario.materiaProf) {
@@ -136,10 +134,8 @@ function PaginaLogin(props) {
         localStorage.removeItem('materiaProf');
       }
 
-      // Sincroniza listeners na mesma aba (NavBar, etc.)
       window.dispatchEvent(new Event('storage'));
 
-      // 🔒 Redireciona pelo TIPO do usuário (vem do servidor, não do jwtDecode)
       switch (usuario.tipo) {
         case 'aluno':
           navigate('/pagina-aluno');
@@ -160,7 +156,6 @@ function PaginaLogin(props) {
       const status = error.response?.status;
       const msgServidor = error.response?.data?.message;
 
-      // 🔒 Diferencia os casos: 403 = cadastro pendente/rejeitado
       if (status === 403) {
         setFeedbackErro(msgServidor || 'Seu cadastro ainda não foi liberado.');
       } else if (status === 401) {
@@ -180,7 +175,7 @@ function PaginaLogin(props) {
   return (
     <ContainerPag>
       <LoginContainer $isMobile={props.isMobile} onSubmit={handleSubmit}>
-        <LoginTitulo>Log in</LoginTitulo>
+        <LoginTitulo>Entrar</LoginTitulo>
 
         <InputComponent
           label="Email"

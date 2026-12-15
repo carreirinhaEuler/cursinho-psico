@@ -1,6 +1,5 @@
 import React, { useState, useContext } from 'react';
 import styled from 'styled-components';
-import { Link } from 'react-router-dom';
 import { AuthContext } from '../../../App';
 
 const Container = styled.div`
@@ -42,25 +41,6 @@ const Botao_remover = styled.button`
   }
 `;
 
-const Botao_cadastrar = styled.button`
-  cursor: pointer;
-  color: white;
-  transition: color 0.3s ease, background-color 0.3s ease;
-  padding: 1rem 1.5rem;
-  margin: 1rem;
-  background-color: #FFCC00;
-  border: none;
-  border-radius: 0.75rem;
-  text-align: center;
-  font-weight: bold;
-
-  &:hover {
-    color: #002549;
-    background-color: #FFB700;
-  }
-`;
-
-// 🔧 CORRIGIDO: 1 coluna em vez de 3 → itens um embaixo do outro
 const CadastroListStyled = styled.ul`
   list-style: none;
   margin: 0 auto;
@@ -258,14 +238,6 @@ const PessoaList = ({ items }) => {
           </CadastroItem>
         ))}
       </CadastroListStyled>
-
-      {items.length > 0 && (
-        <Link to="/pagina-administrador/cadastro" style={{ textDecoration: 'none' }}>
-          <Botao_cadastrar style={{ marginTop: '10px', marginLeft: '5%' }}>
-            Cadastrar
-          </Botao_cadastrar>
-        </Link>
-      )}
 
       {mostrarConfirmacao && (
         <ConfirmacaoContainer>

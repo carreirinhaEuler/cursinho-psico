@@ -12,11 +12,13 @@ dotenv.config({ path: path.join(raizServer, '.env') });
 
 export default async function db() {
   const uri = process.env.DB_CONNECTION_STRING || process.env.MONGO_URI;
+
   if (!uri) {
     throw new Error(
       'String de conexão não definida. Confira se server/.env existe e tem DB_CONNECTION_STRING=...'
     );
   }
+
   await mongoose.connect(uri);
   return mongoose.connection;   // ← retorna a CONEXÃO (tem .on, .once, etc.)
 }

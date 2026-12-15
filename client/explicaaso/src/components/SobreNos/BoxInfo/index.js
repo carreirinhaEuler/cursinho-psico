@@ -2,7 +2,7 @@ import styled from "styled-components";
 
 const BlocoInfo = styled.div`
   align-items: center;
-  background-color: #f8f8f8;
+  background-color: #FAFAF5;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -12,6 +12,7 @@ const BlocoInfo = styled.div`
   padding: 30px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   transition: transform 0.3s, box-shadow 0.3s;
+  border-left: 6px solid #68A84C;
 `;
 
 const IMGDIV = styled.div`
@@ -31,37 +32,37 @@ const IMG = styled.img`
 `;
 
 const MOBLTITLE = styled.h2`
-  color: #333333;
+  color: #2E6B6B;
   font-size: 1.8rem;
   width: 100%;
   text-align: center;
   margin: 20px 0;
-  font-family: 'Helvetica Neue', sans-serif;
+  font-family: 'Crete Round', sans-serif;
   font-weight: 600;
 `;
 
 const DSKTITLE = styled.h2`
-  color: #333333;
+  color: #2E6B6B;
   font-size: 2rem;
   text-align: left;
   margin-bottom: 20px;
-  font-family: 'Helvetica Neue', sans-serif;
+  font-family: 'Crete Round', sans-serif;
   font-weight: 600;
 `;
 
 const CORPO = styled.p`
-  color: #666666;
+  color: #555555;
   font-size: ${({ $isMobile }) => ($isMobile ? '1rem' : '1.1rem')};
   text-align: ${({ $isMobile }) => ($isMobile ? 'center' : 'left')};
-  line-height: 1.6;
+  line-height: 1.7;
   margin-top: ${({ $isMobile }) => ($isMobile ? '20px' : '0')};
   font-family: 'Helvetica Neue', sans-serif;
+  white-space: pre-line;
 `;
 
 function BoxInfo(props) {
   return (
     <BlocoInfo $isMobile={props.isMobile}>
-      {/* Disposição mobile da página */}
       {props.isMobile ? (
         <>
           <IMGDIV>
@@ -71,8 +72,13 @@ function BoxInfo(props) {
           <CORPO $isMobile={props.isMobile}>{props.texto}</CORPO>
         </>
       ) : (
-        <div style={{ display: 'flex', alignItems: 'flex-start' }}>
-          <IMG src={props.imgSrc} alt={props.imgAlt} $isMobile={props.isMobile} style={{ width: '40%', marginRight: '20px' }} />
+        <div style={{ display: 'flex', alignItems: 'flex-start', width: '100%' }}>
+          <IMG 
+            src={props.imgSrc} 
+            alt={props.imgAlt} 
+            $isMobile={props.isMobile} 
+            style={{ width: '40%', marginRight: '20px' }} 
+          />
           <div style={{ flex: 1 }}>
             <DSKTITLE>{props.titulo}</DSKTITLE>
             <CORPO $isMobile={props.isMobile}>{props.texto}</CORPO>

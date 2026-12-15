@@ -2,6 +2,7 @@
 import styled from 'styled-components';
 import SideBar from '../SideBar';
 import PessoaList from '../Gerenciador';
+import AdminMaterias from '../Materias';
 import React, { useState } from 'react';
 
 const MOBLINFO = styled.div`
@@ -13,42 +14,90 @@ const MOBLINFO = styled.div`
 
 const DSKINFO = styled.div`
   display: grid;
-  grid-template-columns: 1fr 8fr;
-  flex-wrap: wrap;
+  grid-template-columns: 240px 1fr;
+  align-items: start;
   gap: 1vw;
+  width: 100%;
 `;
 
 const Container = styled.div`
   width: 100%;
 `;
 
+const EmConstrucao = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 60vh;
+  color: #2E6B6B;
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
+  padding: 2rem;
+
+  span {
+    font-size: 1rem;
+    font-weight: 400;
+    color: #828282;
+    margin-top: 0.5rem;
+  }
+`;
+
 function Informacao(props) {
   const [selectedUsuarios, setSelectedUsuarios] = useState([]);
-  const [abaAtiva, setAbaAtiva] = useState('aluno'); // 'aluno' | 'professor'
+  const [abaAtiva, setAbaAtiva] = useState('aluno');
 
   const handleSelectedUsuarios = (usuarios) => {
     setSelectedUsuarios(usuarios);
   };
 
-  // Recarrega a lista da aba ativa (usado após aprovar ou deletar)
   const recarregarAbaAtiva = async () => {
     if (typeof props.onRecarregar === 'function') {
       return props.onRecarregar(abaAtiva);
     }
   };
 
-  // Função que o SideBar chama ao clicar em "Alunos" ou "Professores"
   const handleTrocarAba = (tipo) => {
     setAbaAtiva(tipo);
-    setSelectedUsuarios([]); // limpa enquanto busca
+    setSelectedUsuarios([]);
   };
 
-  const conteudo = (
-    <PessoaList
-      items={selectedUsuarios}
-      onRecarregar={recarregarAbaAtiva}
-    />
-  );
+  const renderConteudo = () => {
+    if (abaAtiva === 'aluno' || abaAtiva === 'professor') {
+      return (
+        <PessoaList
+          items={selectedUsuarios}
+          onRecarregar={recarregarAbaAtiva}
+        />
+      );
+    }
+
+    if (abaAtiva === 'financeiro') {
+      return (
+        <EmConstrucao>
+          Financeiro
+          <span>Em construção — controle de mensalidades, pagamentos e inadimplência.</span>
+        </EmConstrucao>
+      );
+    }
+
+    if (abaAtiva === 'simulado') {
+      return (
+        <EmConstrucao>
+          Simulado
+          <span>Em construção — upload de simulados e gabaritos.</span>
+        </EmConstrucao>
+      );
+    }
+
+    if (abaAtiva === 'materias') {
+      return <AdminMaterias />;
+    }
+
+    return null;
+  };
 
   return (
     <Container>
@@ -60,7 +109,7 @@ function Informacao(props) {
             abaAtiva={abaAtiva}
             onTrocarAba={handleTrocarAba}
           />
-          {conteudo}
+          {renderConteudo()}
         </MOBLINFO>
       ) : (
         <DSKINFO>
@@ -71,7 +120,7 @@ function Informacao(props) {
             abaAtiva={abaAtiva}
             onTrocarAba={handleTrocarAba}
           />
-          {conteudo}
+          {renderConteudo()}
         </DSKINFO>
       )}
     </Container>

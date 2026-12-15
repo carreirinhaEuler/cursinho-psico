@@ -4,31 +4,33 @@ import { FaGithub } from 'react-icons/fa';
 
 const BlocoInfo = styled.div`
   align-items: center;
-  background-color: #f8f8f8;
+  background-color: #FAFAF5;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  margin: 40px auto; // Centraliza horizontalmente
-  width: ${({ $isMobile }) => ($isMobile ? '95%' : '90%')};
+  margin: 40px auto;
+  width: ${({ $isMobile }) => ($isMobile ? '95%' : '70%')};
   padding: 30px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   transition: transform 0.3s, box-shadow 0.3s;
+  border-left: 6px solid #68A84C;
 `;
 
 const TituloSecao = styled.h2`
-  color: #333333;
+  color: #2E6B6B;
   font-size: 2.5rem;
   text-align: center;
   margin-bottom: 40px;
-  font-family: 'Helvetica Neue', sans-serif;
+  font-family: 'Crete Round', sans-serif;
   font-weight: 600;
 `;
 
 const DesenvolvedoresContainer = styled.div`
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-around;
+  justify-content: center;
+  width: 100%;
 `;
 
 const Desenvolvedor = styled.div`
@@ -38,8 +40,8 @@ const Desenvolvedor = styled.div`
   display: flex;
   flex-direction: column;
   margin-bottom: 20px;
-  padding: 20px;
-  width: ${({ $isMobile }) => ($isMobile ? '100%' : '45%')};
+  padding: 30px;
+  width: ${({ $isMobile }) => ($isMobile ? '100%' : '60%')};
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
   transition: transform 0.2s;
 
@@ -58,6 +60,7 @@ const IMGDIV = styled.div`
   border-radius: 50%;
   overflow: hidden;
   margin-bottom: 20px;
+  border: 3px solid #2E6B6B;
 `;
 
 const IMG = styled.img`
@@ -86,13 +89,14 @@ const Descricao = styled.p`
 const GithubLink = styled.a`
   display: flex;
   align-items: center;
-  color: #333;
+  color: #2E6B6B;
   font-size: 1.2rem;
   margin-top: 10px;
   text-decoration: none;
+  font-weight: 600;
 
   &:hover {
-    color: #555;
+    color: #1f4d4d;
   }
 `;
 
@@ -101,54 +105,50 @@ const GithubIcon = styled(FaGithub)`
 `;
 
 function Desenvolvedores({ isMobile }) {
-    const [desenvolvedores, setDesenvolvedores] = useState([]);
-  
-    useEffect(() => {
-      const usuariosGithub = [
-        'IsaacHaRR',
-        'LeonardoIshida',
-        'RafaelCGConrado',
-        'AmaralVh',
-        'joaophamata',
-        'buzzo-cancri',
-      ];
-  
-      const buscarDadosDosDesenvolvedores = async () => {
-        try {
-          const promises = usuariosGithub.map(usuario =>
-            fetch(`https://api.github.com/users/${usuario}`)
-              .then(res => res.json())
-          );
-          const resultados = await Promise.all(promises);
-  
-          setDesenvolvedores(resultados);
-        } catch (erro) {
-          console.error('Erro ao buscar dados dos desenvolvedores:', erro);
-        }
-      };
-  
-      buscarDadosDosDesenvolvedores();
-    }, []);
-  
-    return (
-      <BlocoInfo $isMobile={isMobile}>
-        <TituloSecao>Desenvolvedores</TituloSecao>
-        <DesenvolvedoresContainer>
-          {desenvolvedores.map(desenvolvedor => (
-            <Desenvolvedor key={desenvolvedor.id} $isMobile={isMobile}>
-              <IMGDIV>
-                <IMG src={desenvolvedor.avatar_url} alt={desenvolvedor.login} />
-              </IMGDIV>
-              <Nome>{desenvolvedor.name || desenvolvedor.login}</Nome>
-              <Descricao>{desenvolvedor.bio || 'Sem bio disponível.'}</Descricao>
-              <GithubLink href={desenvolvedor.html_url} target="_blank" rel="noopener noreferrer">
-                <GithubIcon /> GitHub
-              </GithubLink>
-            </Desenvolvedor>
-          ))}
-        </DesenvolvedoresContainer>
-      </BlocoInfo>
-    );
-  }
-  
-  export default Desenvolvedores;
+  const [desenvolvedores, setDesenvolvedores] = useState([]);
+
+  useEffect(() => {
+    // Apenas o desenvolvedor atual do Cursinho da Psico
+    const usuariosGithub = [
+      'carreirinhaEuler',
+    ];
+
+    const buscarDadosDosDesenvolvedores = async () => {
+      try {
+        const promises = usuariosGithub.map(usuario =>
+          fetch(`https://api.github.com/users/${usuario}`)
+            .then(res => res.json())
+        );
+        const resultados = await Promise.all(promises);
+
+        setDesenvolvedores(resultados);
+      } catch (erro) {
+        console.error('Erro ao buscar dados dos desenvolvedores:', erro);
+      }
+    };
+
+    buscarDadosDosDesenvolvedores();
+  }, []);
+
+  return (
+    <BlocoInfo $isMobile={isMobile}>
+      <TituloSecao>Desenvolvedor</TituloSecao>
+      <DesenvolvedoresContainer>
+        {desenvolvedores.map(desenvolvedor => (
+          <Desenvolvedor key={desenvolvedor.id} $isMobile={isMobile}>
+            <IMGDIV>
+              <IMG src={desenvolvedor.avatar_url} alt={desenvolvedor.login} />
+            </IMGDIV>
+            <Nome>{desenvolvedor.name || desenvolvedor.login}</Nome>
+            <Descricao>{desenvolvedor.bio || 'Sem bio disponível.'}</Descricao>
+            <GithubLink href={desenvolvedor.html_url} target="_blank" rel="noopener noreferrer">
+              <GithubIcon /> GitHub
+            </GithubLink>
+          </Desenvolvedor>
+        ))}
+      </DesenvolvedoresContainer>
+    </BlocoInfo>
+  );
+}
+
+export default Desenvolvedores;

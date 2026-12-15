@@ -5,13 +5,13 @@ const LoginButtonContainer = styled.button`
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #FFCC00;
+  background-color: #2E6B6B;
   width: 105px;
   height: 36px;
   border: none;
   border-radius: 10px;
   margin: 0 20px 0 20px;
-  color: #003466;
+  color: #FAFAF5;
   font-size: 16px;
   font-weight: 600;
   text-decoration: none;

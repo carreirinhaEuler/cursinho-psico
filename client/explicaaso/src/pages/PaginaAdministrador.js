@@ -1,9 +1,5 @@
-import Header from '../components/Head/Header';
+// client/src/pages/PaginaAdministrador.js
 import styled from 'styled-components';
-import SideBar from '../components/Administrador/SideBar';
-import ListaItem from '../components/Administrador/Gerenciador';
-import ContainerAdmin from '../components/Administrador/Gerenciador'
-import imgPerfil from '../images/logos/pefil.jpg'
 import Informacao from '../components/Administrador/Info';
 
 const ContainerPag = styled.div`
@@ -14,9 +10,8 @@ const ContainerPag = styled.div`
 function PaginaAdmin(props) {
     return (
         <ContainerPag>
-            <Informacao isMobile = {props.isMobile} imgPerfil={imgPerfil}/>      
+            <Informacao isMobile={props.isMobile} />
         </ContainerPag>
-
     );
 }
 

@@ -1,48 +1,52 @@
+// client/src/components/Login/InputComponent/InputComponent.js
 import styled from 'styled-components';
-
 
 const InputContainer = styled.div`
   display: flex;
   flex-direction: column;
   width: 85%;
-  margin: 15px 0 40px 0;
-`
+  margin: 15px 0 30px 0;
+`;
 
 const Label = styled.label`
-  color: white;
-  font-size: 28px;
+  color: #2E6B6B;
+  font-size: 20px;
   font-weight: 600;
-`
+  margin-bottom: 6px;
+`;
 
 const Input = styled.input`
-  width: 98.5%;
-  padding: 0;
-  border: none;
-  border-radius: 4px;
-  margin: 10px 0 0 0;
-  height: 40px;
+  width: 100%;
+  padding: 0 12px;
+  border: 2px solid #d0d7d7;
+  border-radius: 8px;
+  margin: 0;
+  height: 44px;
   font-size: 16px;
-  background-color: #265a9b;
-  opacity: 100%;
-  color: white;
-  padding-left: 10px;
+  background-color: #FAFAF5;
+  color: #333;
   outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:focus {
-    outline: none;
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.2);
+    border-color: #68A84C;
+    box-shadow: 0 0 0 3px rgba(104, 168, 76, 0.2);
   }
-`
+`;
 
 function InputComponent(props) {
   return (
     <InputContainer>
-      <Label>{props.label}</Label>
+      <Label htmlFor={props.id}>{props.label}</Label>
       <Input
         type={props.type}
+        id={props.id}
         value={props.value}
         onChange={props.onChange}
-      ></Input>
+        required={props.required}
+        autoComplete={props.autoComplete}
+      />
     </InputContainer>
   );
 }

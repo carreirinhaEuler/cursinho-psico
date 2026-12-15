@@ -25,7 +25,7 @@ const DIV = styled.div`
 `;
 
 const H2 = styled.h2`
-  color: #FF6600;
+  color: #2E6B6B;
   font-size: ${({$isMobile}) => ($isMobile ? '50px' : '5vw')};
   width: ${({$isMobile}) => ($isMobile ? '100%' : '45vw')};
   text-align: center;
@@ -33,7 +33,7 @@ const H2 = styled.h2`
 `;
 
 const H3 = styled.h3`
-  color: #FF6600;
+  color: #2E6B6B;
   font-size: ${({$isMobile}) => ($isMobile ? '30px' : '3vw')};
   width: ${({$isMobile}) => ($isMobile ? '100%' : '40vw')};
   text-align: ${({$isMobile}) => ($isMobile ? 'center' : 'left')};

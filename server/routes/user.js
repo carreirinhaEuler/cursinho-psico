@@ -5,6 +5,7 @@ import jwt from 'jsonwebtoken';
 import crypto from 'node:crypto';
 import User from '../models/users.js';
 import { calcularPontuacao } from '../utils/pontuacao.js';
+import { enviarEmail } from '../config/mailer.js';
 
 const router = express.Router();
 

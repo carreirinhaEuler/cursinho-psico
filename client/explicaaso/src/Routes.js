@@ -39,6 +39,7 @@ import PaginaPerfilAluno from './pages/Aluno/PaginaPerfil';
 import PaginaFrequenciaAluno from './pages/Aluno/PaginaFrequencia';
 import PaginaPerfilProfessor from './components/Professor/Perfil';
 import PaginaSimuladosProfessor from './components/Professor/Simulados';
+import PaginaCalendario from './pages/PaginaCalendario';
 
 function Roteador(props) {
   return (
@@ -50,6 +51,7 @@ function Roteador(props) {
       <Route path='/' element={<PaginaInicial isMobile={props.isMobile} />} />
       <Route path='/pagina-sobre-nos' element={<PaginaSobreNos isMobile={props.isMobile} />} />
       <Route path='/pagina-contato' element={<PaginaContato isMobile={props.isMobile} />} />
+      <Route path="/pagina-calendario" element={<PaginaCalendario isMobile={props.isMobile} />} />
 
       {/* ---------- Notícias ---------- */}
       <Route path='/pagina-noticias' element={<PaginaNoticias isMobile={props.isMobile} />} />

@@ -1,5 +1,6 @@
 import styled from 'styled-components';
 import { CiInstagram, CiMail } from "react-icons/ci";
+import { FaWhatsapp } from "react-icons/fa";
 
 const ContainerFormulario = styled.div`
     height: 100%;
@@ -11,20 +12,24 @@ const ContainerFormulario = styled.div`
 
 const ButtonContainer = styled.div`
     display: flex;
-    flex-direction: column; /* Botões empilhados verticalmente */
+    flex-direction: column;
     align-items: center;
     gap: 2rem;
     margin-top: 2rem;
 `;
 
 const ButtonLink = styled.a`
-    background-color: ${({$instagram}) => $instagram ? "#F8BBC8" : "darkcyan"};
+    background-color: ${({ $variant }) => {
+        if ($variant === 'instagram') return "#F8BBC8";
+        if ($variant === 'whatsapp') return "#25D366";
+        return "darkcyan";
+    }};
     border: none;
     border-radius: 8px;
     color: #FFFFFF;
     cursor: pointer;
     height: 6rem;
-    width: 16rem; /* Comprimento aumentado dos botões */
+    width: 16rem;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -41,6 +46,13 @@ const ButtonIcon = styled.div`
     font-size: 2.5rem;
 `;
 
+// Número do WhatsApp do cursinho (formato: 55 + DDD + número)
+const WHATSAPP_NUMERO = "5511985359005"; // <- TROQUE pelo número real
+const WHATSAPP_MENSAGEM = encodeURIComponent(
+    "Olá, gostaria de mais informações sobre o Cursinho da Psico"
+);
+const WHATSAPP_LINK = `https://wa.me/${WHATSAPP_NUMERO}?text=${WHATSAPP_MENSAGEM}`;
+
 function Formulario(props) {
     return (
         <ContainerFormulario>
@@ -48,8 +60,21 @@ function Formulario(props) {
                 <ButtonLink href="mailto:cursinhopsico.secretaria@gmail.com">
                     <ButtonIcon><CiMail /></ButtonIcon>
                 </ButtonLink>
-                <ButtonLink href="https://www.instagram.com/cursinhodapsico/" $instagram={true}>
+                <ButtonLink
+                    href="https://www.instagram.com/cursinhodapsico/"
+                    $variant="instagram"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
                     <ButtonIcon><CiInstagram /></ButtonIcon>
+                </ButtonLink>
+                <ButtonLink
+                    href={WHATSAPP_LINK}
+                    $variant="whatsapp"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                >
+                    <ButtonIcon><FaWhatsapp /></ButtonIcon>
                 </ButtonLink>
             </ButtonContainer>
         </ContainerFormulario>

@@ -1,9 +1,9 @@
 import styled from "styled-components";
 import BoxInfo from "../BoxInfo";
-import placeholder from "../../../images/sobre_nos/placeholder.png"
-import corpoDocente from "../../../images/sobre_nos/corpo-docente.jpg"
-import nossasAulas from "../../../images/sobre_nos/nossas-aulas.jpg"
-import quemSomos from "../../../images/sobre_nos/quem-somos.jpg"
+import logoCursinho from "../../../images/sobre_nos/cursinho-da-psico - logo.jpg";
+import corpoDocente from "../../../images/sobre_nos/corpo-docente.jpg";
+import nossasAulas from "../../../images/sobre_nos/nossas-aulas.jpg";
+import quemSomos from "../../../images/sobre_nos/quem-somos.jpg";
 
 const ContainerPag = styled.div`
     align-items: center;
@@ -13,37 +13,66 @@ const ContainerPag = styled.div`
     width: 100%;
 `
 
+const LogoContainer = styled.div`
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-top: 30px;
+    width: ${({ $isMobile }) => ($isMobile ? '90%' : '70%')};
+`
+
+const Logo = styled.img`
+    max-width: ${({ $isMobile }) => ($isMobile ? '280px' : '380px')};
+    width: 100%;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+`
+
 function ContainerInfo(props) {
-    /**
-     * Usando o template da caixa de informações,
-     * passamos o texto, o título e a imagem por parâmetro,
-     * facilitando a manutenção futura, caso precise alterar
-     * algum campo ou adicionar um novo.
-     */
     return (
         <ContainerPag>
-            <BoxInfo 
-            isMobile={props.isMobile}
-            imgSrc={quemSomos} 
-            imgAlt="placeholder"
-            titulo="Quem Somos"
-            texto="O ExpliCAASO é um cursinho popular com atividade no Campus USP de São Carlos, totalmente dedicado à democratização do ensino superior. Constituído por um grupo de estudantes universitários engajados, nosso cursinho busca proporcionar educação de qualidade e acessível, especialmente para aqueles que enfrentam barreiras econômicas ou sociais que dificultam o acesso ao ensino superior. Nossa missão é oferecer um ambiente acolhedor e inclusivo, onde todos os alunos possam se preparar para os exames de entrada com confiança e suporte."/>
+            <LogoContainer $isMobile={props.isMobile}>
+                <Logo 
+                    src={logoCursinho} 
+                    alt="Logo do Cursinho da Psico" 
+                    $isMobile={props.isMobile} 
+                />
+            </LogoContainer>
 
             <BoxInfo 
-            isMobile={props.isMobile}
-            imgSrc={nossasAulas} 
-            imgAlt="placeholder"
-            titulo="Nossas Aulas"
-            texto="No ExpliCAASO, oferecemos aulas preparatórias para as principais provas de seleção à Universidade, como o ENEM. FUVEST, UNESP e UNICAMP, sendo lecionadas de segunda a sexta-feira, das 18h às 22h. 
-            Nossos módulos são embasados no consolidado material didático HEXAG, e incluem as disciplinas cobradas nos principais vestibulares, sendo elas: Matemática, Gramática, Literatura, Redação, História, Geografia, Biologia, Física e Química. Além das aulas em sala, como meio de preparação e apoio à teoria, são oferecidos exercícios durante a semana e simulados ao longo do ano letivo."/>
-        
+                isMobile={props.isMobile}
+                imgSrc={quemSomos} 
+                imgAlt="Quem somos - Cursinho da Psico"
+                titulo="Quem Somos"
+                texto="O Cursinho Popular e Pré-Universitário da Psico é um projeto educacional sem fins lucrativos coordenado por estudantes do Instituto de Psicologia (IP) da Universidade de São Paulo (USP) que atende jovens e adultos de baixa renda que desejam ingressar na Universidade. É um espaço que oferece oportunidades para jovens de baixa renda e provenientes da educação pública ingressarem no ensino superior. Além de prepará-los para o vestibular, aborda questões como permanência estudantil, integração universitária e questões sociais."
+            />
+
             <BoxInfo 
-            isMobile={props.isMobile}
-            imgSrc={corpoDocente} 
-            imgAlt="placeholder"
-            titulo="Corpo Docente"
-            texto="Nosso corpo docente é composto por estudantes universitários que compartilham o compromisso com a educação acessível. Possuindo conhecimento prático em diversas áreas, adquirido principalmente através de suas próprias experiências em vestibulares, nossos professores são preparados para oferecer um ensino dinâmico e adaptativo, atendendo às necessidades de nossos alunos.
-            Além de todo suporte que nosso time de  professores se dedica a sempre oferecer, nossa equipe docente também possui monitores, os quais  apoiam com esclarecimentos de dúvidas."/>
+                isMobile={props.isMobile}
+                imgSrc={nossasAulas} 
+                imgAlt="Nossas aulas - Cursinho da Psico"
+                titulo="Nossas Aulas"
+                texto="Com mais de 60 educadores voluntários, o Cursinho recebe mais de 200 alunos ao longo de 225 dias letivos, oferecendo aulas síncronas e assíncronas, plantões de dúvidas e simulados bimestrais. As aulas abrangem todas as áreas (humanas, exatas e biológicas) e acontecem no período noturno, de segunda a sexta-feira. A secretaria do cursinho funciona na sala 30 do Centro Acadêmico e as aulas acontecem no Bloco B, no Instituto de Psicologia da USP."
+            />
+
+            <BoxInfo 
+                isMobile={props.isMobile}
+                imgSrc={corpoDocente} 
+                imgAlt="Corpo docente - Cursinho da Psico"
+                titulo="Nosso Projeto Pedagógico"
+                texto="Com base no conceito de Pré-Universitário, o Cursinho oferece aos seus alunos uma forma de ensino ampla, que extrapola os limites do vestibular, levando em conta a formação política e cultural dos estudantes. Seus principais objetivos, descritos em seu Projeto Político-Pedagógico, são levar aos jovens e adultos de camadas populares uma extensão dos conhecimentos produzidos pela universidade, aumentar as chances de entrada e permanência desses estudantes nas universidades públicas, bem como oferecer uma formação crítica sobre os deveres e direitos dos cidadãos."
+            />
+
+            <BoxInfo 
+                isMobile={props.isMobile}
+                imgSrc={quemSomos} 
+                imgAlt="Contato - Cursinho da Psico"
+                titulo="Contato e Atendimento"
+                texto={`E-mail: cursinhopsico.secretaria@gmail.com
+Site: https://sites.google.com/view/cursinhopsicousp
+Telefone: (11) 98846-9393 – Sofia Teruya – Coordenação de matrículas.
+Atendimento: de segunda a sexta, das 18h às 22h, ou via WhatsApp, em outros horários.`}
+            />
         </ContainerPag>
     );
 }

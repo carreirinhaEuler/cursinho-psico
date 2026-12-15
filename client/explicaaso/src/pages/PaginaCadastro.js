@@ -5,11 +5,12 @@ import { Link } from 'react-router-dom';
 const Container = styled.div`
   display: flex;
   flex-direction: ${({ $isMobile }) => ($isMobile ? 'column' : 'row')};
-  gap: 1rem;
+  gap: 1.5rem;
   justify-content: center;
   align-items: center;
   min-height: 80vh;
   padding: 1rem;
+  background-color: #FAFAF5;
 `;
 
 const Opcao = styled(Link)`
@@ -20,16 +21,18 @@ const Opcao = styled(Link)`
   width: ${({ $isMobile }) => ($isMobile ? '100%' : '280px')};
   height: 160px;
   border-radius: 12px;
-  background-color: #003466;
+  background-color: #2E6B6B;
   color: #fff;
   text-decoration: none;
   font-size: 1.2rem;
   font-weight: 600;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
   transition: transform 0.2s ease, background-color 0.2s ease;
+  border: 2px solid #2E6B6B;
 
   &:hover {
-    background-color: #002549;
+    background-color: #68A84C;
+    border-color: #68A84C;
     transform: translateY(-2px);
   }
 
@@ -37,8 +40,9 @@ const Opcao = styled(Link)`
     font-size: 0.85rem;
     font-weight: 400;
     margin-top: 0.5rem;
-    opacity: 0.85;
+    opacity: 0.9;
     text-align: center;
+    padding: 0 0.5rem;
   }
 `;
 

@@ -10,6 +10,7 @@ import userRoutes from './routes/user.js';
 import blogRoutes from './routes/blog.routes.js';
 import noticiaRoutes from './routes/noticia.routes.js';
 import materiaRoutes from './routes/materia.routes.js';
+import calendarioRoutes from './routes/calendario.routes.js'; // ← NOVO
 
 import db from './config/dbConnect.js';
 
@@ -72,6 +73,7 @@ app.use('/user', userRoutes);
 app.use('/blog', blogRoutes);
 app.use('/noticia', noticiaRoutes);
 app.use('/materias', materiaRoutes);
+app.use('/calendario', calendarioRoutes); // ← NOVO
 
 // ═══════════════════════════════════════════════════
 // 404 + error handler global
@@ -88,6 +90,10 @@ app.use((err, _req, res, _next) => {
 // ═══════════════════════════════════════════════════
 // LISTEN — ajustado para produção (Render)
 // ═══════════════════════════════════════════════════
-app.listen(PORT, '0.0.0.0', () => {
+const server = app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Servidor ouvindo em http://0.0.0.0:${PORT}`);
 });
+
+// Adicione estas linhas para corrigir o 502 intermitente
+server.keepAliveTimeout = 120000; // 120 segundos
+server.headersTimeout = 120000;   // 120 segundos
