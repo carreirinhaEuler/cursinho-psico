@@ -1,15 +1,21 @@
+// client/src/pages/Admin/PaginaAprovacaoAlunos.jsx
 import { useEffect, useState, useContext } from 'react';
 import styled from 'styled-components';
 import { AuthContext } from '../../App';
+import { API_URL } from '../../services/api';
 
 const Container = styled.div`
   padding: ${({ $isMobile }) => ($isMobile ? '1rem' : '2rem')};
   max-width: 900px;
   margin: 0 auto;
+  min-height: 100vh;
+  background-color: #FAFAF5;
+  box-sizing: border-box;
 `;
 
 const Titulo = styled.h1`
-  color: #003466;
+  color: #2E6B6B;
+  font-family: 'Crete Round', serif;
   font-size: ${({ $isMobile }) => ($isMobile ? '1.4rem' : '1.8rem')};
 `;
 
@@ -29,8 +35,9 @@ const Item = styled.li`
   gap: 1rem;
   padding: 1rem;
   background: #fff;
+  border-left: 4px solid #68A84C;
   border-radius: 8px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
 `;
 
 const Info = styled.div`
@@ -39,7 +46,10 @@ const Info = styled.div`
   gap: 0.25rem;
   color: #1a202c;
   font-size: 0.95rem;
-  strong { color: #003466; }
+
+  strong {
+    color: #2E6B6B;
+  }
 `;
 
 const Botoes = styled.div`
@@ -55,12 +65,17 @@ const Botao = styled.button`
   font-weight: 600;
   cursor: pointer;
   color: #fff;
+  transition: opacity 0.2s ease, background-color 0.2s ease;
+
   background-color: ${({ $variante }) => {
-    if ($variante === 'aprovar') return '#28a745';
-    if ($variante === 'matricular') return '#007bff';
+    if ($variante === 'aprovar') return '#68A84C';
+    if ($variante === 'matricular') return '#2E6B6B';
     return '#dc3545';
   }};
-  &:hover { opacity: 0.9; }
+
+  &:hover {
+    opacity: 0.9;
+  }
 `;
 
 function PaginaAprovacaoAlunos({ isMobile }) {
@@ -71,7 +86,7 @@ function PaginaAprovacaoAlunos({ isMobile }) {
   const carregar = () => {
     setCarregando(true);
     authAxios
-      .get('http://localhost:3003/admin/alunos/pendentes')
+      .get(`${API_URL}/admin/alunos/pendentes`)
       .then((r) => setAlunos(r.data.alunos || []))
       .catch((e) => console.error(e))
       .finally(() => setCarregando(false));
@@ -81,7 +96,7 @@ function PaginaAprovacaoAlunos({ isMobile }) {
 
   const atualizarStatus = (id, status) => {
     authAxios
-      .patch(`http://localhost:3003/admin/alunos/${id}/status`, { status })
+      .patch(`${API_URL}/admin/alunos/${id}/status`, { status })
       .then(() => carregar())
       .catch((e) => console.error(e));
   };

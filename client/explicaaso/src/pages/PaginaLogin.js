@@ -4,8 +4,7 @@ import styled from 'styled-components';
 import axios from "axios";
 import { useState } from "react";
 import { useNavigate, Link } from 'react-router-dom';
-
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3003';
+import { API_URL } from '../services/api';
 
 const ContainerPag = styled.div`
   width: 100%;

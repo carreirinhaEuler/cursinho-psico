@@ -2,8 +2,8 @@
 import React, { useEffect, useState, useContext } from 'react';
 import styled from 'styled-components';
 import { AuthContext } from '../App';
+import { API_URL } from '../services/api';
 
-// ─── Cores por tipo (baseadas na imagem) ───
 const CORES_POR_TIPO = {
   'Formação de Docentes': '#7B4B2A',
   'Semana Zero': '#F2D7C2',
@@ -29,70 +29,44 @@ const MESES = [
 
 const DIAS_SEMANA = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S'];
 
-// ─── Eventos padrão (baseados na imagem) ───
-// Cada evento: { tipo, inicio: 'YYYY-MM-DD', fim?: 'YYYY-MM-DD', titulo?: string }
 const EVENTOS_PADRAO = [
-  // Janeiro
   { tipo: 'Semana Zero', inicio: '2026-01-05', fim: '2026-01-09' },
   { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-01-19', fim: '2026-01-19' },
-
-  // Fevereiro
   { tipo: 'Formação de Docentes', inicio: '2026-02-02', fim: '2026-02-06' },
   { tipo: 'Reunião de Gestão', inicio: '2026-02-10', fim: '2026-02-10' },
   { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-02-16', fim: '2026-02-21' },
   { tipo: 'Quinzena Básica', inicio: '2026-02-23', fim: '2026-02-27' },
-
-  // Março
   { tipo: 'Quinzena Básica', inicio: '2026-03-02', fim: '2026-03-06' },
   { tipo: 'Reunião de Gestão', inicio: '2026-03-18', fim: '2026-03-18' },
-
-  // Abril
   { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-04-03', fim: '2026-04-03' },
   { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-04-20', fim: '2026-04-21' },
   { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-04-30', fim: '2026-04-30' },
-
-  // Maio
   { tipo: 'Formação de Docentes', inicio: '2026-05-01', fim: '2026-05-01' },
   { tipo: 'Quinzena Básica', inicio: '2026-05-25', fim: '2026-05-29' },
-
-  // Junho
   { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-06-04', fim: '2026-06-05' },
   { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-06-19', fim: '2026-06-19' },
   { tipo: 'Quinzena Básica', inicio: '2026-06-24', fim: '2026-06-30' },
-
-  // Julho
   { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-07-09', fim: '2026-07-10' },
   { tipo: 'Fórum e Sarau', inicio: '2026-07-13', fim: '2026-07-18' },
   { tipo: 'Fórum e Sarau', inicio: '2026-07-27', fim: '2026-07-31' },
-
-  // Agosto
   { tipo: 'Quinzena Básica', inicio: '2026-08-03', fim: '2026-08-03' },
   { tipo: 'Simulados', inicio: '2026-08-26', fim: '2026-08-27' },
-
-  // Setembro
   { tipo: 'Formação de Docentes', inicio: '2026-09-06', fim: '2026-09-06' },
   { tipo: 'Crise Convida', inicio: '2026-09-14', fim: '2026-09-17' },
-
-  // Outubro
   { tipo: 'Formação de Docentes', inicio: '2026-10-12', fim: '2026-10-12' },
   { tipo: 'Crise Convida', inicio: '2026-10-22', fim: '2026-10-22' },
-
-  // Novembro
   { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-11-01', fim: '2026-11-02' },
   { tipo: 'Quinzena Básica', inicio: '2026-11-03', fim: '2026-11-06' },
   { tipo: 'Crise Convida', inicio: '2026-11-08', fim: '2026-11-12' },
   { tipo: 'Fórum e Sarau', inicio: '2026-11-16', fim: '2026-11-18' },
-
-  // Dezembro
   { tipo: 'Férias / Suspensão de Aulas', inicio: '2026-12-01', fim: '2026-12-01' },
   { tipo: 'Formação de Docentes', inicio: '2026-12-08', fim: '2026-12-09' },
 ];
 
-// ─── Styled ───
 const Container = styled.div`
   width: 100%;
   min-height: 100vh;
-  background-color: #fff;
+  background-color: #FAFAF5;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -218,7 +192,8 @@ const LegendaItem = styled.div`
 `;
 
 const FormBox = styled.form`
-  background-color: #f8f8f8;
+  background-color: #fff;
+  border-top: 6px solid #68A84C;
   border-radius: 12px;
   padding: 1rem;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
@@ -245,6 +220,7 @@ const FormBox = styled.form`
     font-size: 0.85rem;
     width: 100%;
     box-sizing: border-box;
+    background-color: #FAFAF5;
   }
 `;
 
@@ -285,13 +261,11 @@ function PaginaCalendario(props) {
     }
   })();
 
-  // Busca eventos do backend (se houver) e mescla com os padrão
   useEffect(() => {
     const buscar = async () => {
       try {
-        const response = await authAxios.get('http://localhost:3003/calendario');
+        const response = await authAxios.get(`${API_URL}/calendario`);
         if (Array.isArray(response.data) && response.data.length > 0) {
-          // Converte os eventos do backend para o formato interno
           const doBanco = response.data.map((ev) => ({
             tipo: ev.tipo,
             inicio: ev.dataInicio?.slice(0, 10),
@@ -307,9 +281,8 @@ function PaginaCalendario(props) {
     buscar();
   }, [authAxios]);
 
-  // Helpers para datas
   const diasNoMes = (ano, mes) => new Date(ano, mes + 1, 0).getDate();
-  const primeiroDiaSemana = (ano, mes) => new Date(ano, mes, 1).getDay(); // 0 = domingo
+  const primeiroDiaSemana = (ano, mes) => new Date(ano, mes, 1).getDay();
 
   const eventoNoDia = (ano, mes, dia) => {
     const data = new Date(ano, mes, dia);
@@ -331,10 +304,9 @@ function PaginaCalendario(props) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await authAxios.post('http://localhost:3003/calendario', form);
+      await authAxios.post(`${API_URL}/calendario`, form);
       setForm({ titulo: '', tipo: 'Saída de Campus', dataInicio: '', dataFim: '', descricao: '' });
-      // recarrega
-      const response = await authAxios.get('http://localhost:3003/calendario');
+      const response = await authAxios.get(`${API_URL}/calendario`);
       if (Array.isArray(response.data)) {
         const doBanco = response.data.map((ev) => ({
           tipo: ev.tipo,
@@ -362,13 +334,11 @@ function PaginaCalendario(props) {
         </AnoSelector>
 
         <CalendarioGrid>
-          {/* Cabeçalho: "Mês" + dias da semana */}
           <HeaderCell style={{ borderRight: '2px solid #000' }}>Mês</HeaderCell>
           {DIAS_SEMANA.map((d, i) => (
             <HeaderCell key={i}>{d}</HeaderCell>
           ))}
 
-          {/* Linhas dos meses */}
           {MESES.map((mesNome, mesIdx) => {
             const total = diasNoMes(ano, mesIdx);
             const offset = primeiroDiaSemana(ano, mesIdx);
@@ -386,7 +356,6 @@ function PaginaCalendario(props) {
                 </DiaCell>
               );
             }
-            // Completa até múltiplo de 7 (opcional)
             while (cells.length % 7 !== 0) {
               cells.push(<DiaCell key={`fim-${mesIdx}-${cells.length}`} />);
             }

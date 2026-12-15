@@ -1,7 +1,9 @@
+// client/src/pages/PaginaMatricula.js
 import styled, { css } from 'styled-components';
 import axios from 'axios';
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { API_URL } from '../services/api';
 
 const FormContainer = styled.div`
   display: flex;
@@ -9,35 +11,42 @@ const FormContainer = styled.div`
   align-items: center;
   min-height: 100vh;
   padding: 5%;
+  background-color: #FAFAF5;
+  box-sizing: border-box;
 `;
 
 const Formulario = styled.form`
   display: flex;
-  background-color: #003466;
+  background-color: #fff;
+  border-top: 8px solid #68A84C;
   width: ${({ $isMobile }) => ($isMobile ? '95%' : '800px')};
-  border-radius: 8px;
+  border-radius: 12px;
   flex-direction: column;
   align-items: center;
   margin: 40px 0;
-  padding: 20px 0;
+  padding: 24px 0;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
 `;
 
 const Titulo = styled.h1`
-  color: white;
+  color: #2E6B6B;
+  font-family: 'Crete Round', serif;
   font-size: 32px;
   text-align: center;
 `;
 
 const Secao = styled.fieldset`
-  border: 1px solid #265a9b;
+  border: 2px solid #e0d8c8;
   border-radius: 8px;
   width: 90%;
   margin: 15px 0;
   padding: 15px;
+  box-sizing: border-box;
 `;
 
 const Legenda = styled.legend`
-  color: #ffcc00;
+  color: #2E6B6B;
   font-size: 18px;
   font-weight: 600;
   padding: 0 10px;
@@ -51,7 +60,7 @@ const ContainerInput = styled.div`
 `;
 
 const Label = styled.label`
-  color: white;
+  color: #333;
   font-size: 14px;
   font-weight: 600;
 `;
@@ -59,18 +68,20 @@ const Label = styled.label`
 const campoStyles = css`
   width: 100%;
   padding: 8px;
-  border: none;
-  border-radius: 4px;
+  border: 2px solid #d0d7d7;
+  border-radius: 8px;
   margin-top: 5px;
   height: 38px;
   font-size: 14px;
-  background-color: #265a9b;
-  color: white;
+  background-color: #FAFAF5;
+  color: #333;
   outline: none;
   box-sizing: border-box;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:focus {
-    box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.3);
+    border-color: #68A84C;
+    box-shadow: 0 0 0 3px rgba(104, 168, 76, 0.2);
   }
 `;
 
@@ -82,22 +93,58 @@ const Botao = styled.button`
   width: 40%;
   border: none;
   border-radius: 8px;
-  background-color: #ffcc00;
+  background-color: #2E6B6B;
   font-size: 18px;
   font-weight: 600;
-  color: #003466;
+  color: #fff;
   height: 44px;
   margin: 20px 0;
   cursor: pointer;
+  transition: background-color 0.3s ease, transform 0.2s ease;
 
-  &:hover { color: #ffefd5; }
+  &:hover {
+    background-color: #68A84C;
+    transform: translateY(-1px);
+  }
 `;
 
-const MensagemErro = styled.p`color: #ffcc00; font-size: 14px; margin-top: 10px;`;
-const MensagemSucesso = styled.p`color: #7CFC00; font-size: 14px; margin-top: 10px;`;
+const MensagemErro = styled.p`
+  color: #c82333;
+  background-color: #fdecea;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 10px;
+  text-align: center;
+`;
+
+const MensagemSucesso = styled.p`
+  color: #2E6B6B;
+  background-color: #F2E8D5;
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-size: 14px;
+  font-weight: 600;
+  margin-top: 10px;
+  text-align: center;
+`;
+
 const LinkLogin = styled.p`
-  color: white; font-size: 14px; margin-bottom: 20px;
-  a { color: #ffcc00; font-weight: 600; }
+  color: #666;
+  font-size: 14px;
+  margin-bottom: 20px;
+
+  a {
+    color: #2E6B6B;
+    font-weight: 600;
+    text-decoration: none;
+
+    &:hover {
+      color: #68A84C;
+      text-decoration: underline;
+    }
+  }
 `;
 
 function PaginaMatricula(props) {
@@ -105,31 +152,22 @@ function PaginaMatricula(props) {
   const [feedbackErro, setFeedbackErro] = useState('');
   const [feedbackSucesso, setFeedbackSucesso] = useState('');
 
-  // Estados dos campos (use um objeto para facilitar)
   const [form, setForm] = useState({
-    // Acesso
     nome: '', sobrenome: '', email: '', senha: '', senhaConfirmada: '',
-    // Dados pessoais
     nomeSocial: '', dataNascimento: '', nacionalidade: '', naturalidade: '',
     identidadeGenero: '', identidadeGeneroComplemento: '', racaEtnia: '',
     refugiado: '', familiarEgresso: '', deficiencia: '', condicaoMedica: '',
     fotoUrl: '',
-    // Documentos
     numeroIdentidade: '', cpf: '',
-    // Contato
     celular: '', telefoneFixo: '', outroTelefone: '',
-    // Escolaridade
     escolaridadeAtual: '', localEstudos: '', anoConclusaoEM: '', escolaEM: '',
     trabalha: '', cursosPretendidos: '', vestibularesPretendidos: '',
-    // Socioeconômico
     enderecoCompleto: '', custoTransporte: '', tempoTransporte: '',
     acessoInternet: '', plataformaEstudo: '', materiaisFisicos: '',
     ambienteEstudo: '', horasEstudoDiarias: '',
-    // Sobre o cursinho
     instagram: '', comoSoube: '', anoExAluno: '', oQueSabeCursinho: '',
     participouColetivos: '', descricaoColetivos: '', sabeAutogestao: '',
     experienciaAutogestao: '', opiniaoColetivos: '',
-    // LGPD
     lgpdAceite: false, cienteProcesso: false,
   });
 
@@ -151,12 +189,11 @@ function PaginaMatricula(props) {
       return;
     }
 
-    // Separa os dados de acesso dos dados da matrícula
     const { nome, sobrenome, email, senha, senhaConfirmada, lgpdAceite, cienteProcesso, ...matricula } = form;
 
     try {
       const response = await axios.post(
-        'http://localhost:3003/user/matricula',
+        `${API_URL}/user/matricula`,
         {
           nome, sobrenome, email, senha, senhaConfirmada,
           matricula: { ...matricula, lgpdAceite, cienteProcesso }
@@ -281,13 +318,13 @@ function PaginaMatricula(props) {
         <Secao>
           <Legenda>Termos</Legenda>
           <ContainerInput>
-            <label style={{ color: 'white', fontSize: '13px' }}>
+            <label style={{ color: '#333', fontSize: '13px' }}>
               <input type="checkbox" checked={form.lgpdAceite} onChange={set('lgpdAceite')} required />
               {' '}Declaro estar ciente e de acordo com a LGPD e com o uso dos meus dados para os fins do processo de matrícula.
             </label>
           </ContainerInput>
           <ContainerInput>
-            <label style={{ color: 'white', fontSize: '13px' }}>
+            <label style={{ color: '#333', fontSize: '13px' }}>
               <input type="checkbox" checked={form.cienteProcesso} onChange={set('cienteProcesso')} />
               {' '}Estou ciente do processo explicado acima.
             </label>

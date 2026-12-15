@@ -3,6 +3,7 @@ import React, { useEffect, useState, useContext } from 'react';
 import styled from 'styled-components';
 import { Link } from 'react-router-dom';
 import { AuthContext } from '../../../App';
+import { API_URL } from '../../../services/api';
 import { IoMdTrash, IoMdAddCircle, IoMdImage, IoMdArrowDropdown, IoMdArrowDropright } from 'react-icons/io';
 import imgMateriaPadrao from '../../../images/logos/quero_quero.png';
 
@@ -206,12 +207,12 @@ function AdminMaterias() {
   const authAxios = useContext(AuthContext);
   const [materias, setMaterias] = useState([]);
   const [carregando, setCarregando] = useState(true);
-  const [expandidas, setExpandidas] = useState({}); // { [nome]: bool }
+  const [expandidas, setExpandidas] = useState({});
 
   const carregar = async () => {
     setCarregando(true);
     try {
-      const res = await authAxios.get('http://localhost:3003/materias/listMat');
+      const res = await authAxios.get(`${API_URL}/materias/listMat`);
       setMaterias(res.data || []);
     } catch (err) {
       console.error('Erro ao listar matérias:', err);
@@ -227,7 +228,7 @@ function AdminMaterias() {
   const removerMateria = async (nome) => {
     if (!window.confirm(`Remover a matéria "${nome}" e todas as suas frentes/PDFs?`)) return;
     try {
-      await authAxios.delete(`http://localhost:3003/materias/delete/${nome}`);
+      await authAxios.delete(`${API_URL}/materias/delete/${nome}`);
       carregar();
     } catch (err) {
       console.error('Erro ao remover matéria:', err);
@@ -242,7 +243,7 @@ function AdminMaterias() {
     );
     if (nova === null) return;
     try {
-      await authAxios.put(`http://localhost:3003/materias/update/${mat.nome}`, {
+      await authAxios.put(`${API_URL}/materias/update/${mat.nome}`, {
         imagem: nova.trim() || 'default',
       });
       carregar();

@@ -4,6 +4,7 @@ import styled, { css } from 'styled-components';
 import { IoAddCircle } from "react-icons/io5";
 import { useParams, useNavigate } from 'react-router-dom';
 import { AuthContext } from '../App';
+import { API_URL } from '../services/api';
 
 const FormContainer = styled.div`
   display: flex;
@@ -130,7 +131,7 @@ function PaginaCadastroFrente() {
     setFeedbackSucesso('');
 
     try {
-      const url = `http://localhost:3003/materias/createFrente/${materia.materia}`;
+      const url = `${API_URL}/materias/createFrente/${materia.materia}`;
       const response = await authAxios.post(
         url,
         { nomeFrente, imgFrente: imagemLogo.trim() || 'default' },

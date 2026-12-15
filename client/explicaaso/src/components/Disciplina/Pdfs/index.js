@@ -1,43 +1,42 @@
+// client/src/components/Disciplina/Avisos/index.js
 import styled from 'styled-components';
 import ItemAviso from '../ItemAviso';
 import TituloDisciplina from '../Titulo';
 import ItemAdicionar from '../ItemAdicionar';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useContext } from 'react';
 import { jwtDecode } from 'jwt-decode';
-import { useContext } from 'react';
 import { AuthContext } from '../../../App';
+import { API_URL } from '../../../services/api';
 
-// estiliza o container da confirmação
 const ConfirmacaoContainer = styled.div`
   position: fixed;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background-color: #003466;
-  border-radius: 8px;
-  padding: 20px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+  border-top: 6px solid #68A84C;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
   z-index: 1000;
-  color: white;
+  color: #333;
+  max-width: 90%;
 `;
 
-// estiliza o título da confirmação
 const ConfirmacaoTitulo = styled.h2`
-  color: #ffcc00;
+  color: #2E6B6B;
+  font-family: 'Crete Round', serif;
   margin-bottom: 10px;
 `;
 
-// estiliza os botões da confirmação
 const ConfirmacaoBotoes = styled.div`
   display: flex;
   justify-content: space-around;
   margin-top: 20px;
+  gap: 1rem;
 `;
 
-// estiliza o botão de confirmação
 const BotaoConfirmacao = styled.button`
-  background-color: #dc3545;
-  color: #fff;
   border: none;
   padding: 10px 20px;
   cursor: pointer;
@@ -45,77 +44,85 @@ const BotaoConfirmacao = styled.button`
   align-items: center;
   justify-content: center;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   text-transform: uppercase;
   border-radius: 8px;
   transition: background-color 0.3s ease;
 
-  color: ${props => !props.cancelar ? 'white' : '#003466'}; 
-  background-color: ${props => !props.cancelar ? '#dc3545' : '#ffcc00'}; 
+  color: ${props => (props.cancelar ? '#2E6B6B' : '#fff')};
+  background-color: ${props => (props.cancelar ? '#F2E8D5' : '#dc3545')};
 
   &:hover {
-    background-color: ${props => !props.cancelar ? '#c82333' : '#ffbf00'}; 
+    background-color: ${props => (props.cancelar ? '#e6d8bd' : '#c82333')};
   }
 `;
 
-// estiliza o painel de avisos
 const AvisosPainel = styled.ul`
     display: flex;
     width: 100%;
     flex-wrap: wrap;
     list-style-type: none;
     padding: 0px;
-    ${'' /* flex-direction: column; */}
     align-items: center;
     justify-content: flex-start;
     margin: 0px;
 `;
 
-// estiliza o container
 const Container = styled.div`
     width: 100%;
-`
+`;
 
 function Avisos(props) {
-  const [pdfs, setPdfs] = useState([]); // estado para armazenar os PDFs
-  const [mostrarConfirmacao, setMostrarConfirmacao] = useState(false); // estado para controlar a exibição da confirmação
-  const [pdfParaDeletar, setPdfParaDeletar] = useState(null); // estado para armazenar o PDF a ser deletado
-  const authAxios = useContext(AuthContext); // contexto para autenticação
+  const [pdfs, setPdfs] = useState([]);
+  const [mostrarConfirmacao, setMostrarConfirmacao] = useState(false);
+  const [pdfParaDeletar, setPdfParaDeletar] = useState(null);
+  const [user, setUser] = useState('');
+  const authAxios = useContext(AuthContext);
 
   useEffect(() => {
-    authAxios.get(`http://localhost:3003/pdf/list/${props.tituloFrente}`)
+    authAxios.get(`${API_URL}/pdf/list/${props.tituloFrente}`)
       .then(response => {
-        setPdfs(response.data); // atualiza o estado com a lista de PDFs
+        setPdfs(response.data);
       })
       .catch(err => {
-        console.error(err.message); // loga o erro no console
+        console.error(err.message);
       });
   }, [props.tituloFrente]);
 
+  useEffect(() => {
+    const token = localStorage.getItem('token');
+    setUser(token ? jwtDecode(token).tipoUsuario : '');
+
+    window.addEventListener("storage", () => {
+      const token = localStorage.getItem('token');
+      setUser(token ? jwtDecode(token).tipoUsuario : '');
+    });
+  }, []);
+
   const handleDelete = (id) => {
-    setMostrarConfirmacao(true); // exibe a confirmação
-    setPdfParaDeletar(id); // define o PDF a ser deletado
+    setMostrarConfirmacao(true);
+    setPdfParaDeletar(id);
   };
 
   const confirmarDelecao = () => {
     authAxios
-      .delete(`http://localhost:3003/pdf/delete/${props.tituloFrente}/${pdfParaDeletar}`)
-      .then(response => {
-        console.log('PDF deleted successfully'); // loga a mensagem de sucesso
-        setPdfs(pdfs.filter(pdf => pdf._id.toString() !== pdfParaDeletar)); // atualiza a lista de PDFs
+      .delete(`${API_URL}/pdf/delete/${props.tituloFrente}/${pdfParaDeletar}`)
+      .then(() => {
+        console.log('PDF deleted successfully');
+        setPdfs(pdfs.filter(pdf => pdf._id.toString() !== pdfParaDeletar));
       })
       .catch(error => {
-        console.error('Error deleting PDF:', error); // loga o erro no console
+        console.error('Error deleting PDF:', error);
       })
       .finally(() => {
-        setMostrarConfirmacao(false); // oculta a confirmação
-        setPdfParaDeletar(null); // reseta o PDF a ser deletado
+        setMostrarConfirmacao(false);
+        setPdfParaDeletar(null);
       });
   };
 
   const cancelarDelecao = () => {
-    setMostrarConfirmacao(false); // oculta a confirmação
-    setPdfParaDeletar(null); // reseta o PDF a ser deletado
+    setMostrarConfirmacao(false);
+    setPdfParaDeletar(null);
   };
 
   const listaPdfs = pdfs.map((pdf, index) => (
@@ -127,17 +134,6 @@ function Avisos(props) {
       onDelete={handleDelete}
     ></ItemAviso>
   ));
-
-  const [user, setUser] = useState(''); // estado para armazenar o tipo de usuário
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    setUser(token ? jwtDecode(token).tipoUsuario : '');
-
-    window.addEventListener("storage", () => {
-      const token = localStorage.getItem('token');
-      setUser(token ? jwtDecode(token).tipoUsuario : '');
-    });
-  }, [user]);
 
   return (
     <Container>

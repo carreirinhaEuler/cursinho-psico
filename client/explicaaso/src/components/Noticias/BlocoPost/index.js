@@ -1,13 +1,15 @@
+// client/src/components/Noticias/BlocoPost/index.js
 import styled from "styled-components";
-import '../../EditorTexto/RichText/styles.css'
+import '../../EditorTexto/RichText/styles.css';
 import { useNavigate, NavLink as Link } from "react-router-dom";
-import axios from "axios";
 import { useContext } from "react";
 import { AuthContext } from "../../../App";
+import { API_URL } from "../../../services/api";
 
 const BlocoInfo = styled.div`
   align-items: center;
-  background-color: #f8f8f8;
+  background-color: #FAFAF5;
+  border-left: 6px solid #68A84C;
   border-radius: 12px;
   display: flex;
   flex-direction: column;
@@ -20,21 +22,21 @@ const BlocoInfo = styled.div`
 
   &:hover {
     transform: translateY(-5px);
-    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
   }
-`
+`;
 
 const TITLEPOST = styled.h3`
-  color: #333333;
+  color: #2E6B6B;
   font-size: ${({ $isMobile }) => ($isMobile ? '2rem' : '4rem')};
   margin: 20px 0;
-  font-family: 'Helvetica Neue', sans-serif;
+  font-family: 'Crete Round', serif;
   font-weight: 600;
   text-align: ${({ $isMobile }) => ($isMobile ? 'center' : 'left')};
-`
+`;
 
 const TEXTOPOST = styled.div`
-  color: black;
+  color: #333;
   font-size: ${({ $isMobile }) => ($isMobile ? '1.5rem' : '2rem')};
   margin: 5%;
   text-align: ${({ $isMobile }) => ($isMobile ? 'center' : 'justify')};
@@ -44,42 +46,52 @@ const TEXTOPOST = styled.div`
   display: -webkit-box;
   -webkit-line-clamp: 10;
   -webkit-box-orient: vertical;
-`
+`;
 
 const EDITBUTTON = styled.button`
-    width: 100%;
-    height: 50px;
-    background-color: #FFCC00;
-    border: none;
-    border-radius: 10px;
-    color: #003466;
-    font-size: ${({$isMobile}) => $isMobile ? "20px" : "30px"};
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-`
+  width: 100%;
+  height: 50px;
+  background-color: #2E6B6B;
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: ${({ $isMobile }) => ($isMobile ? "20px" : "30px")};
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.3s;
+
+  &:hover {
+    background-color: #1f4d4d;
+  }
+`;
 
 const DELETEBUTTON = styled.button`
-    width: 20%;
-    margin: ${({$isMobile}) => $isMobile ? "3% 0" : "3% 0"};
-    padding: ${({$isMobile}) => $isMobile ? "1% 0" : "1% 0"};
-    height: 50px;
-    background-color: #FFCC00;
-    border: none;
-    border-radius: 10px;
-    color: #003466;
-    font-size: ${({$isMobile}) => $isMobile ? "20px" : "30px"};
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-`
+  width: 20%;
+  margin: ${({ $isMobile }) => ($isMobile ? "3% 0" : "3% 0")};
+  padding: ${({ $isMobile }) => ($isMobile ? "1% 0" : "1% 0")};
+  height: 50px;
+  background-color: #dc3545;
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: ${({ $isMobile }) => ($isMobile ? "20px" : "30px")};
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.3s;
+
+  &:hover {
+    background-color: #c82333;
+  }
+`;
 
 const BTDIV = styled.div`
   width: 100%;
   display: flex;
   justify-content: space-around;
   align-items: center;
-`
+`;
 
 const LINK = styled(Link)`
   width: ${({ $isMobile }) => ($isMobile ? '80%' : '20%')};
@@ -87,59 +99,64 @@ const LINK = styled(Link)`
   padding: 1% 0;
   border: none;
   border-radius: 10px;
-  color: #003466;
+  color: #fff;
   font-size: ${({ $isMobile }) => ($isMobile ? '1rem' : '1.5rem')};
   font-weight: 600;
   text-align: center;
   text-decoration: none;
   cursor: pointer;
   transition: background-color 0.3s;
-`
+`;
 
-
-
-function BlocoPost({ isMobile, titulopost, textopost, autorpost, datapost, idPost, editor}) {
-    
+function BlocoPost({ isMobile, titulopost, textopost, autorpost, datapost, idPost, editor }) {
   const navigate = useNavigate();
   const authAxios = useContext(AuthContext);
-  //Renderiza o texto de acordo com a estilização imposta pelo
-    //usuário no editor de texto
-    const renderTexto = (textopost) => {
-        if(textopost){
-            return <TEXTOPOST $isMobile={isMobile} dangerouslySetInnerHTML={{__html:textopost}}></TEXTOPOST>;
-        }
+
+  const renderTexto = (textopost) => {
+    if (textopost) {
+      return (
+        <TEXTOPOST
+          $isMobile={isMobile}
+          dangerouslySetInnerHTML={{ __html: textopost }}
+        ></TEXTOPOST>
+      );
     }
+  };
 
-    //Faz a requisição para remover uma notícia no clique do usuário
-    const handleDelete = async () => {
-      // Requisicao de DELETE
-      await authAxios.delete('http://localhost:3003/noticia/delete/'+idPost)
+  const handleDelete = async () => {
+    await authAxios
+      .delete(`${API_URL}/noticia/delete/${idPost}`)
       .then(() => {
-          console.log('Noticia post deletado com sucesso');
+        console.log('Noticia post deletado com sucesso');
+        navigate('/pagina-noticias');
+      })
+      .catch((error) => {
+        console.error('Error deleting noticia post:', error);
+      });
+  };
 
-          // Removendo a notícia que foi deletada
-          navigate('/pagina-noticias');
-      })
-      .catch(error => {
-          console.error('Error deleting noticia post:', error);
-      })
-  }
-    
-    return(
-        <BlocoInfo $isMobile={isMobile}>
-          {(editor == 'administrador' || editor == 'professor') &&
-            <BTDIV>
-            <LINK to={`/pagina-noticias/editar-post/${idPost}`} style={{ textDecoration: 'none' }}>
-              <EDITBUTTON $isMobile={isMobile}>Editar</EDITBUTTON>
-            </LINK>
-            <DELETEBUTTON $isMobile={isMobile} onClick={handleDelete}>Deletar</DELETEBUTTON>
-            </BTDIV>
-            }    
-            
-            <TITLEPOST $isMobile={isMobile}>{titulopost}</TITLEPOST>
-            <TEXTOPOST $isMobile={isMobile} className="tiptap">{renderTexto(textopost)}</TEXTOPOST>
-        </BlocoInfo>
-    );
+  return (
+    <BlocoInfo $isMobile={isMobile}>
+      {(editor === 'administrador' || editor === 'professor') && (
+        <BTDIV>
+          <LINK
+            to={`/pagina-noticias/editar-post/${idPost}`}
+            style={{ textDecoration: 'none' }}
+          >
+            <EDITBUTTON $isMobile={isMobile}>Editar</EDITBUTTON>
+          </LINK>
+          <DELETEBUTTON $isMobile={isMobile} onClick={handleDelete}>
+            Deletar
+          </DELETEBUTTON>
+        </BTDIV>
+      )}
+
+      <TITLEPOST $isMobile={isMobile}>{titulopost}</TITLEPOST>
+      <TEXTOPOST $isMobile={isMobile} className="tiptap">
+        {renderTexto(textopost)}
+      </TEXTOPOST>
+    </BlocoInfo>
+  );
 }
 
 export default BlocoPost;

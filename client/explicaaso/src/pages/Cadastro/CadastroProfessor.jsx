@@ -4,6 +4,7 @@ import styled from 'styled-components';
 import axios from 'axios';
 import { Link, useNavigate } from 'react-router-dom';
 import { Campo, Label, Input, Select, MensagemErro } from '../../components/Questionario/estilos';
+import { API_URL } from '../../services/api';
 
 const PageContainer = styled.div`
   display: flex;
@@ -115,7 +116,7 @@ function CadastroProfessor({ isMobile }) {
 
   useEffect(() => {
     axios
-      .get('http://localhost:3003/materias/listMat')
+      .get(`${API_URL}/materias/listMat`)
       .then((response) => setMaterias(response.data || []))
       .catch((err) => {
         console.error('Erro ao buscar matérias:', err.message);
@@ -156,7 +157,7 @@ function CadastroProfessor({ isMobile }) {
     setEnviando(true);
     try {
       await axios.post(
-        'http://localhost:3003/user/register/professor',
+        `${API_URL}/user/register/professor`,
         {
           nome: form.nome.trim(),
           sobrenome: form.sobrenome.trim(),

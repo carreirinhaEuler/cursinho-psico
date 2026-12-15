@@ -8,6 +8,7 @@ import imgPerfil from '../../../images/logos/perfil.jpg';
 import imgAdc from '../../../images/misc/add-button-svgrepo-com.svg';
 import imgPadrao from '../../../images/logos/quero_quero.png';
 import { AuthContext } from '../../../App';
+import { API_URL } from '../../../services/api';
 import { jwtDecode } from 'jwt-decode';
 
 const ContainerFrentes = styled.div`
@@ -124,7 +125,10 @@ const StyledLink = styled(Link)`
   img {
     width: 300px;
     height: 300px;
-    object-fit: cover;
+    object-fit: contain;
+    background-color: #fff;
+    padding: 12px;
+    box-sizing: border-box;
     border-radius: 50%;
     border: 4px solid #68A84C;
     box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
@@ -216,7 +220,7 @@ const Frentes = (props) => {
   const [user, setUser] = useState('');
 
   useEffect(() => {
-    authAxios.get(`http://localhost:3003/materias/listMat/${mat.materias}`)
+    authAxios.get(`${API_URL}/materias/listMat/${mat.materias}`)
       .then(response => {
         setMateria(response.data);
       })
@@ -242,7 +246,7 @@ const Frentes = (props) => {
 
   const confirmarDelecao = () => {
     authAxios.delete(
-      `http://localhost:3003/materias/deleteFrente/${mat.materias}/${frenteParaDeletar}`
+      `${API_URL}/materias/deleteFrente/${mat.materias}/${frenteParaDeletar}`
     )
       .then(() => {
         setMateria(prevMateria =>
@@ -273,18 +277,16 @@ const Frentes = (props) => {
     );
     if (nova === null) return;
     try {
-      // Atualiza a matéria inteira substituindo a imagem da frente específica
       const materiaAtual = materia[0];
       const frentesAtualizadas = materiaAtual.frentes.map((f) =>
         f.nomeFrente === frente.nomeFrente
           ? { ...f, imgFrente: nova.trim() || 'default' }
           : f
       );
-      await authAxios.put(`http://localhost:3003/materias/update/${mat.materias}`, {
+      await authAxios.put(`${API_URL}/materias/update/${mat.materias}`, {
         frentes: frentesAtualizadas,
       });
-      // Recarrega
-      const res = await authAxios.get(`http://localhost:3003/materias/listMat/${mat.materias}`);
+      const res = await authAxios.get(`${API_URL}/materias/listMat/${mat.materias}`);
       setMateria(res.data);
     } catch (err) {
       console.error('Erro ao atualizar imagem da frente:', err);

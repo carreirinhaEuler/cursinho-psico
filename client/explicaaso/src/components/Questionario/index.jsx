@@ -6,6 +6,7 @@ import axios from 'axios';
 import ProgressBar from './ProgressBar';
 import NavegacaoWizard from './NavegacaoWizard';
 import { validarEtapa, temErros } from './validacoes';
+import { API_URL } from '../../services/api';
 
 import EtapaDadosPessoais from './etapas/EtapaDadosPessoais';
 import EtapaIdentidade from './etapas/EtapaIdentidade';
@@ -23,6 +24,7 @@ const Card = styled.div`
   width: ${({ $isMobile }) => ($isMobile ? '100%' : '720px')};
   max-width: 100%;
   background-color: #fff;
+  border-top: 8px solid #68A84C;
   border-radius: 12px;
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
   padding: ${({ $isMobile }) => ($isMobile ? '1rem' : '2rem')};
@@ -30,15 +32,16 @@ const Card = styled.div`
 `;
 
 const MensagemFinal = styled.p`
-  color: ${({ $erro }) => ($erro ? '#c82333' : '#003466')};
+  color: ${({ $erro }) => ($erro ? '#c82333' : '#2E6B6B')};
+  background-color: ${({ $erro }) => ($erro ? '#fdecea' : '#F2E8D5')};
+  border-radius: 8px;
+  padding: 0.6rem;
   font-weight: 600;
   font-size: 0.95rem;
   margin-top: 1rem;
   text-align: center;
 `;
 
-// Definição declarativa das etapas.
-// O componente de cada etapa recebe (respostas, erros, atualizar, isMobile).
 const ETAPAS = [
   { id: 'dadosPessoais', titulo: 'Dados pessoais', Componente: EtapaDadosPessoais },
   { id: 'identidade', titulo: 'Identidade', Componente: EtapaIdentidade },
@@ -55,8 +58,6 @@ function Questionario({ isMobile, dadosBasicos = {}, onConcluido }) {
   const [enviando, setEnviando] = useState(false);
   const [mensagem, setMensagem] = useState({ texto: '', erro: false });
 
-  // Estado único com TODAS as respostas.
-  // Começa com os dados básicos já preenchidos (nome/email/senha vêm do cadastro).
   const [respostas, setRespostas] = useState(() => {
     const rascunho = localStorage.getItem(STORAGE_KEY);
     if (rascunho) {
@@ -69,14 +70,12 @@ function Questionario({ isMobile, dadosBasicos = {}, onConcluido }) {
     return { ...dadosBasicos };
   });
 
-  // Persiste rascunho a cada mudança (essencial no mobile, onde o aluno pode sair)
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(respostas));
   }, [respostas]);
 
   const atualizar = (campo, valor) => {
     setRespostas((prev) => ({ ...prev, [campo]: valor }));
-    // limpa o erro daquele campo ao digitar
     setErros((prev) => {
       if (!prev[campo]) return prev;
       const copia = { ...prev };
@@ -92,7 +91,6 @@ function Questionario({ isMobile, dadosBasicos = {}, onConcluido }) {
     const errosEtapa = validarEtapa(etapa.id, respostas);
     if (temErros(errosEtapa)) {
       setErros(errosEtapa);
-      // rola para o topo do card para o usuário ver o erro no mobile
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -108,14 +106,12 @@ function Questionario({ isMobile, dadosBasicos = {}, onConcluido }) {
   };
 
   const enviar = async () => {
-    // valida TODAS as etapas antes de enviar (menos a revisão)
     const todosErros = {};
     ETAPAS.filter((e) => e.id !== 'revisao').forEach((e) => {
       Object.assign(todosErros, validarEtapa(e.id, respostas));
     });
     if (temErros(todosErros)) {
       setErros(todosErros);
-      // volta para a primeira etapa com erro
       const primeiraComErro = ETAPAS.findIndex(
         (e) => e.id !== 'revisao' && temErros(validarEtapa(e.id, respostas))
       );
@@ -128,9 +124,8 @@ function Questionario({ isMobile, dadosBasicos = {}, onConcluido }) {
     setMensagem({ texto: '', erro: false });
 
     try {
-      // Envia para o server. O BACK calcula a pontuação — o front só manda as respostas.
       const { data } = await axios.post(
-        'http://localhost:3003/user/register/aluno',
+        `${API_URL}/user/register/aluno`,
         {
           nome: respostas.nome,
           sobrenome: respostas.sobrenome || '',
@@ -139,12 +134,12 @@ function Questionario({ isMobile, dadosBasicos = {}, onConcluido }) {
           senhaConfirmada: respostas.confirmarSenha,
           nomeSocial: respostas.nomeSocial || '',
           celular: respostas.celular || '',
-          respostasQuestionario: respostas, // objeto completo; o back filtra o que precisa
+          respostasQuestionario: respostas,
         },
         { headers: { 'Content-Type': 'application/json' } }
       );
 
-      localStorage.removeItem(STORAGE_KEY); // limpa rascunho
+      localStorage.removeItem(STORAGE_KEY);
       setMensagem({
         texto: data.message || 'Cadastro realizado! Entrando na lista de espera...',
         erro: false,

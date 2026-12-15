@@ -10,7 +10,7 @@ import userRoutes from './routes/user.js';
 import blogRoutes from './routes/blog.routes.js';
 import noticiaRoutes from './routes/noticia.routes.js';
 import materiaRoutes from './routes/materia.routes.js';
-import calendarioRoutes from './routes/calendario.routes.js'; // ← NOVO
+import calendarioRoutes from './routes/calendario.routes.js';
 
 import db from './config/dbConnect.js';
 
@@ -47,11 +47,21 @@ conectaDB();
 // ═══════════════════════════════════════════════════
 const app = express();
 const PORT = process.env.PORT || 3003;
-const ORIGIN = process.env.CORS_ORIGIN || 'http://localhost:3000';
+
+// Suporta múltiplas origens separadas por vírgula no CORS_ORIGIN
+const ORIGINS = (process.env.CORS_ORIGIN || 'http://localhost:3000,http://localhost:3001')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
 
 // middlewares — ORDEM IMPORTA
 app.use(cors({
-  origin: ORIGIN,
+  origin: (origin, callback) => {
+    // Permite requisições sem origin (ex.: curl, Postman, health check)
+    if (!origin) return callback(null, true);
+    if (ORIGINS.includes(origin)) return callback(null, true);
+    return callback(new Error(`Not allowed by CORS: ${origin}`));
+  },
   credentials: true,
 }));
 app.use(express.json({ limit: '10mb' }));
@@ -73,7 +83,7 @@ app.use('/user', userRoutes);
 app.use('/blog', blogRoutes);
 app.use('/noticia', noticiaRoutes);
 app.use('/materias', materiaRoutes);
-app.use('/calendario', calendarioRoutes); // ← NOVO
+app.use('/calendario', calendarioRoutes);
 
 // ═══════════════════════════════════════════════════
 // 404 + error handler global

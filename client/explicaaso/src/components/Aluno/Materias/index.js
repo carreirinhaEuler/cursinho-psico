@@ -1,267 +1,159 @@
-import styled from 'styled-components';
-import CardMateria from '../CardMateria';
-import { Link } from 'react-router-dom';
-import { useState, useEffect, useContext } from 'react';
-import { jwtDecode } from 'jwt-decode';
-import imgAdicionar from '../../../images/misc/add-button-svgrepo-com.svg'
-import { AuthContext } from '../../../App';
-import { IoMdTrash } from "react-icons/io";
+import styled from "styled-components";
+import '../../EditorTexto/RichText/styles.css';
+import { useNavigate, NavLink as Link } from "react-router-dom";
+import { useContext } from "react";
+import { AuthContext } from "../../../App";
+import { API_URL } from "../../../services/api";
 
-const Materias = styled.ul`
-  display: ${({ $isMobile }) => ($isMobile ? 'flex' : 'grid')};
-  flex-direction: ${({ $isMobile }) => ($isMobile ? 'column' : 'row')};
-  flex-wrap: ${({ $isMobile }) => ($isMobile ? 'wrap' : 'nowrap')};
-  grid-template-columns: ${({ $isMobile }) =>
-    $isMobile ? 'none' : 'repeat(3, 1fr)'};
-  gap: ${({ $isMobile }) => ($isMobile ? '0' : '2vw')};
-  list-style-type: none;
-  padding: 0px ${({ $isMobile }) => ($isMobile ? '0px' : '2%')} 0px 0px;
-  align-items: ${({ $isMobile }) => ($isMobile ? 'center' : 'flex-start')};
-  justify-content: center;
-  margin: 0px;
-  min-height: ${({ $isMobile }) => ($isMobile ? 'auto' : '100vh')};
-`;
-
-const Container = styled.div`
-  width: 100%;
-`;
-
-const StyledLink = styled(Link)`
-  text-decoration: none;
-  transition: color 0.3s ease;
-  font-family: Inter;
-  font-size: 120%;
-  display: flex;
-  flex-wrap: wrap;
-  align-content: center;
-  justify-content: center;
+const BlocoInfo = styled.div`
   align-items: center;
-`;
-
-const CardWrapper = styled.div`
-  position: relative; 
-`;
-
-const StyledDeleteButton = styled.button`
-  background-color: white;
-  border: none;
-  color: #dc3545;
-  position: absolute;
-  top: 8px;
-  right: 8px;
-  cursor: pointer;
-  transition: color 0.3s ease;
-  padding: 6px;
-  border-radius: 50%;
+  background-color: #f8f8f8;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  margin: 40px;
+  width: ${({ $isMobile }) => ($isMobile ? '95%' : '95%')};
+  padding: 30px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  transition: transform 0.3s, box-shadow 0.3s;
 
   &:hover {
-    color: #c82333;
-    cursor: pointer;
-    transform: scale(1.1);
-    -webkit-transform: scale(1.1);
-  }
-
-  svg {
-    font-size: 16px;
+    transform: translateY(-5px);
+    box-shadow: 0 6px 20px rgba(0,0,0,0.15);
   }
 `;
 
-const ConfirmacaoContainer = styled.div`
-  position: fixed;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  background-color: #003466;
-  border-radius: 8px;
-  padding: 20px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  z-index: 1000;
-  color: white;
+const TITLEPOST = styled.h3`
+  color: #333333;
+  font-size: ${({ $isMobile }) => ($isMobile ? '2rem' : '4rem')};
+  margin: 20px 0;
+  font-family: 'Helvetica Neue', sans-serif;
+  font-weight: 600;
+  text-align: ${({ $isMobile }) => ($isMobile ? 'center' : 'left')};
 `;
 
-const ConfirmacaoTitulo = styled.h2`
-  color: #ffcc00;
-  margin-bottom: 10px;
+const TEXTOPOST = styled.div`
+  color: black;
+  font-size: ${({ $isMobile }) => ($isMobile ? '1.5rem' : '2rem')};
+  margin: 5%;
+  text-align: ${({ $isMobile }) => ($isMobile ? 'center' : 'justify')};
+  line-height: 1.6;
+  font-family: 'Helvetica Neue', sans-serif;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 10;
+  -webkit-box-orient: vertical;
 `;
 
-const ConfirmacaoBotoes = styled.div`
+const EDITBUTTON = styled.button`
+  width: 100%;
+  height: 50px;
+  background-color: #2E6B6B;
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: ${({ $isMobile }) => ($isMobile ? "20px" : "30px")};
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.3s;
+
+  &:hover {
+    background-color: #1f4d4d;
+  }
+`;
+
+const DELETEBUTTON = styled.button`
+  width: 20%;
+  margin: ${({ $isMobile }) => ($isMobile ? "3% 0" : "3% 0")};
+  padding: ${({ $isMobile }) => ($isMobile ? "1% 0" : "1% 0")};
+  height: 50px;
+  background-color: #dc3545;
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: ${({ $isMobile }) => ($isMobile ? "20px" : "30px")};
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.3s;
+
+  &:hover {
+    background-color: #c82333;
+  }
+`;
+
+const IMG = styled.img`
+  width: 100%;
+  max-width: 700px;
+  border-radius: 12px;
+  margin: ${({ $isMobile }) => ($isMobile ? '20px 0' : '0 20px')};
+  object-fit: cover;
+
+  @media (min-width: 768px) and (max-width: 916px) {
+    display: none;
+  }
+`;
+
+const BTDIV = styled.div`
+  width: 100%;
   display: flex;
   justify-content: space-around;
-  margin-top: 20px;
-`;
-
-const BotaoConfirmacao = styled.button`
-  background-color: #dc3545;
-  color: #fff;
-  border: none;
-  padding: 10px 20px;
-  cursor: pointer;
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  font-size: 14px;
-  font-weight: 500;
-  text-transform: uppercase;
-  border-radius: 8px;
-  transition: background-color 0.3s ease;
-
-  color: ${props => !props.cancelar ? 'white' : '#003466'}; 
-  background-color: ${props => !props.cancelar ? '#dc3545' : '#ffcc00'}; 
-
-  &:hover {
-    background-color: ${props => !props.cancelar ? '#c82333' : '#ffbf00'}; 
-  }
 `;
 
-function ContainerMateria(props) {
-  const [user, setUser] = useState('');
-  const [materiaLecionada, setMateriaLecionada] = useState('');
-  const [materiaCard, setMateriaCard] = useState([]);
-  const [materiaParaDeletar, setMateriaParaDeletar] = useState(null);
-  const [mostrarConfirmacao, setMostrarConfirmacao] = useState(false);
-  const [materias, setMaterias] = useState([]);
+const LINK = styled(Link)`
+  width: ${({ $isMobile }) => ($isMobile ? '80%' : '20%')};
+  margin: 3% 0;
+  padding: 1% 0;
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  font-size: ${({ $isMobile }) => ($isMobile ? '1rem' : '1.5rem')};
+  font-weight: 600;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.3s;
+`;
+
+function BlocoPost({ isMobile, editor, titulopost, imgSrc, imgAlt, textopost, autorpost, datapost, idPost}) {
+  const navigate = useNavigate();
   const authAxios = useContext(AuthContext);
 
-  // obtendo todas as materias do banco de dados
-  useEffect(() => {
-    authAxios
-      .get('http://localhost:3003/materias/listMat')
-      .then((response) => {
-        setMaterias(response.data);
-      })
-      .catch((err) => {
-        console.error(err.message);
-      });
-  }, [materias]);
-
-  // obtendo o tipo de usuario do token em local storage
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    setUser(token ? jwtDecode(token).tipoUsuario : '');
-
-    window.addEventListener('storage', () => {
-      const token = localStorage.getItem('token');
-      setUser(token ? jwtDecode(token).tipoUsuario : '');
-    });
-  }, []);
-
-  // obtendo a materia lecionada de cada professor do token em local storage
-  useEffect(() => {
-    const token = localStorage.getItem('token');
-    setMateriaLecionada(token ? jwtDecode(token).materiaProf : '');
-
-    window.addEventListener('storage', () => {
-      const token = localStorage.getItem('token');
-      setMateriaLecionada(token ? jwtDecode(token).materiaProf : '');
-    });
-  }, []);
-
-  // funcao para gerar o card de exclusao de materia
-  const handleDelete = (nomeMateria) => {
-    setMostrarConfirmacao(true);
-    setMateriaParaDeletar(nomeMateria);
-  };
-
-  // funcao de deletar permanentemente o card da materia e suas frentes
-  const confirmarDelecao = () => {
-    authAxios
-      .delete(`http://localhost:3003/materias/delete/${materiaParaDeletar}`)
-      .then(() => {
-        setMateriaCard(materiaCard.filter((mat) => mat.key !== materiaParaDeletar));
-        console.log('Matéria deletada com sucesso');
-      })
-      .catch((err) => console.error(err))
-      .finally(() => {
-        setMostrarConfirmacao(false);
-        setMateriaParaDeletar(null);
-      });
-  };
-
-  // funcao para desaparecer o card de confirmacao de exclusao da materia
-  const cancelarDelecao = () => {
-    setMostrarConfirmacao(false);
-    setMateriaParaDeletar(null);
-  };
-
-  useEffect(() => {
-    const renderMateriaCards = () => {
-
-      // gerando o card para cada materia
-      const cards = materias.map((mat) => (
-        <CardWrapper key={mat.nome}>
-          <StyledLink to={`/pagina-aluno/${mat.nome}`}>
-            <CardMateria
-              imgSrc={mat.imagem}
-              materia={mat.nome}
-              isMobile={props.isMobile}
-              frentes={mat.frentes}
-            />
-          </StyledLink>
-
-          {/* // gerando o botao de deletar materia para o usuario adm  */}
-          {user === 'administrador' && ( 
-           <StyledDeleteButton onClick={() => handleDelete(mat.nome)}>
-              <IoMdTrash />
-            </StyledDeleteButton> 
-          )}
-        </CardWrapper>
-      ));
-      return cards;
-    };
-
-    // renderizando todos os cards para alunos e adm
-    if (user !== 'professor') {
-      setMateriaCard(renderMateriaCards());
-    } 
-    // renderizando so o card da materia que o professor leciona
-    else {
-      setMateriaCard(
-        renderMateriaCards().filter((card) => card.key === materiaLecionada)
-      );
+  const renderTexto = (textopost) => {
+    if (textopost) {
+      return <TEXTOPOST $isMobile={isMobile} dangerouslySetInnerHTML={{ __html: textopost }}></TEXTOPOST>;
     }
-  }, [materias, user]);
+  };
 
-  const cardAdicionar = (
-    <div key="adicionarMateria">
-      <StyledLink to={'/pagina-cadastro-materia'}>
-        <CardMateria
-          imgSrc={imgAdicionar}
-          materia='Adicionar matéria'
-          isMobile={props.isMobile}
-          frentes={['']}
-        />
-      </StyledLink>
-    </div>
-  );
+  const handleDelete = async () => {
+    await authAxios.delete(`${API_URL}/blog/delete/${idPost}`)
+      .then(() => {
+        console.log('Blog post deletado com sucesso');
+        navigate('/pagina-blog');
+      })
+      .catch(error => {
+        console.error('Error deleting Blog post:', error);
+      });
+  };
 
   return (
-    <Container>
-
-      {/* mostrar card de exclusao de materia */}
-      {mostrarConfirmacao && (
-        <ConfirmacaoContainer>
-          <ConfirmacaoTitulo>Confirmar Exclusão</ConfirmacaoTitulo>
-          <p>Tem certeza de que deseja excluir esta matéria?</p>
-          <ConfirmacaoBotoes>
-            <BotaoConfirmacao cancelar onClick={cancelarDelecao}>
-              Cancelar
-            </BotaoConfirmacao>
-            <BotaoConfirmacao onClick={confirmarDelecao}>
-              Excluir
-            </BotaoConfirmacao>
-          </ConfirmacaoBotoes>
-        </ConfirmacaoContainer>
-      )}
-
-      {/* mostrar todos os cards das materias */}
-      <Materias $isMobile={props.isMobile}>
-        {materiaCard}
-
-        {/* somente administrador pode remover uma materia */}
-        {user === 'administrador' && cardAdicionar}
-      </Materias>
-    </Container>
+    <BlocoInfo $isMobile={isMobile}>
+      {(editor === 'administrador' || editor === 'professor') &&
+        <BTDIV>
+          <LINK to={`/pagina-blog/editar-post/${idPost}`} style={{ textDecoration: 'none' }}>
+            <EDITBUTTON $isMobile={isMobile}>Editar</EDITBUTTON>
+          </LINK>
+          <DELETEBUTTON $isMobile={isMobile} onClick={handleDelete}>Deletar</DELETEBUTTON>
+        </BTDIV>
+      }
+      <TITLEPOST $isMobile={isMobile}>{titulopost}</TITLEPOST>
+      <IMG src={imgSrc} alt={imgAlt} />
+      <TEXTOPOST $isMobile={isMobile} className="tiptap">{renderTexto(textopost)}</TEXTOPOST>
+    </BlocoInfo>
   );
 }
 
-export default ContainerMateria;
+export default BlocoPost;

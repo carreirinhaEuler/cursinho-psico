@@ -5,6 +5,7 @@ import { IoAddCircle, IoRemoveCircle } from "react-icons/io5";
 import { MdLibraryAdd } from "react-icons/md";
 import { useNavigate } from 'react-router-dom';
 import { AuthContext } from '../App';
+import { API_URL } from '../services/api';
 
 const FormContainer = styled.div`
   display: flex;
@@ -182,7 +183,7 @@ function PaginaCadastroMateria() {
       }));
 
       const response = await authAxios.post(
-        'http://localhost:3003/materias/create',
+        `${API_URL}/materias/create`,
         {
           nome: nomeMateria,
           imagem: imagemLogo.trim() || 'default',

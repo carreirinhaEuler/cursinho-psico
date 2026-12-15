@@ -1,21 +1,26 @@
+// client/src/pages/Aluno/PaginaPerfil.js
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import styled from 'styled-components';
 import InputComponent from '../../components/Login/InputComponent/InputComponent';
-
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3003';
+import { API_URL } from '../../services/api';
 
 const Container = styled.div`
   max-width: 600px;
   margin: 40px auto;
-  background-color: #003466;
-  border-radius: 8px;
+  background-color: #fff;
+  border-top: 8px solid #68A84C;
+  border-radius: 12px;
   padding: 30px;
-  color: white;
+  color: #333;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
 `;
 
 const Titulo = styled.h1`
+  color: #2E6B6B;
+  font-family: 'Crete Round', serif;
   font-size: 28px;
   text-align: center;
   margin-bottom: 20px;
@@ -26,43 +31,52 @@ const Secao = styled.div`
 `;
 
 const Subtitulo = styled.h3`
-  color: #ffcc00;
+  color: #2E6B6B;
   margin-bottom: 10px;
 `;
 
 const Botao = styled.button`
   width: 100%;
-  background-color: #ffcc00;
-  color: #003466;
+  background-color: ${({ disabled }) => (disabled ? '#a0b0b0' : '#2E6B6B')};
+  color: #fff;
   font-size: 18px;
   font-weight: 600;
   border: none;
   border-radius: 8px;
   padding: 12px;
   margin-top: 15px;
-  cursor: pointer;
+  cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
+  transition: background-color 0.3s ease;
 
-  &:disabled {
-    background-color: #8899aa;
-    cursor: not-allowed;
+  &:hover:not(:disabled) {
+    background-color: #68A84C;
   }
 `;
 
 const Mensagem = styled.p`
-  color: ${({ $erro }) => ($erro ? '#ffcc00' : '#a8e6a1')};
+  color: ${({ $erro }) => ($erro ? '#c82333' : '#2E6B6B')};
+  background-color: ${({ $erro }) => ($erro ? '#fdecea' : '#F2E8D5')};
+  border-radius: 8px;
+  padding: 0.5rem 1rem;
+  font-weight: 600;
   text-align: center;
   margin-top: 10px;
 `;
 
 const Voltar = styled.p`
-  color: white;
+  color: #666;
   text-align: center;
   margin-top: 20px;
 
   a {
-    color: #ffcc00;
+    color: #2E6B6B;
     font-weight: 600;
     text-decoration: none;
+
+    &:hover {
+      color: #68A84C;
+      text-decoration: underline;
+    }
   }
 `;
 
@@ -118,7 +132,6 @@ function PaginaPerfilAluno() {
         headers: { Authorization: `Bearer ${token}` },
       });
 
-      // Atualiza cache local
       const usuarioAtual = JSON.parse(localStorage.getItem('usuario') || '{}');
       localStorage.setItem(
         'usuario',
@@ -246,7 +259,7 @@ function PaginaPerfilAluno() {
       {msg.texto && <Mensagem $erro={msg.erro}>{msg.texto}</Mensagem>}
 
       <Voltar>
-        <a href="/pagina-aluno">← Voltar para o painel</a>
+        <Link to="/pagina-aluno">← Voltar para o painel</Link>
       </Voltar>
     </Container>
   );

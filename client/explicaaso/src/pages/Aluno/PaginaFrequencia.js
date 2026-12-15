@@ -1,80 +1,95 @@
+// client/src/pages/Aluno/PaginaFrequencia.js
 import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import styled from 'styled-components';
-
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:3003';
+import { API_URL } from '../../services/api';
 
 const Container = styled.div`
   max-width: 800px;
   margin: 40px auto;
-  background-color: #003466;
-  border-radius: 8px;
+  background-color: #fff;
+  border-top: 8px solid #68A84C;
+  border-radius: 12px;
   padding: 30px;
-  color: white;
+  color: #333;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
 `;
 
 const Titulo = styled.h1`
+  color: #2E6B6B;
+  font-family: 'Crete Round', serif;
   font-size: 28px;
   text-align: center;
   margin-bottom: 10px;
 `;
 
 const Subtitulo = styled.p`
-  color: #cfe2f3;
+  color: #666;
   text-align: center;
   margin-bottom: 30px;
   font-size: 14px;
 `;
 
 const Card = styled.div`
-  background-color: rgba(255, 255, 255, 0.08);
+  background-color: #FAFAF5;
+  border-left: 4px solid #68A84C;
   border-radius: 8px;
   padding: 15px;
   margin-bottom: 12px;
 
   strong {
-    color: #ffcc00;
+    color: #2E6B6B;
   }
 `;
 
 const Botao = styled.button`
   width: 100%;
-  background-color: ${({ disabled }) => (disabled ? '#8899aa' : '#ffcc00')};
-  color: #003466;
+  background-color: ${({ disabled }) => (disabled ? '#a0b0b0' : '#2E6B6B')};
+  color: #fff;
   font-weight: 600;
   border: none;
   border-radius: 8px;
   padding: 10px;
   margin-top: 10px;
   cursor: ${({ disabled }) => (disabled ? 'not-allowed' : 'pointer')};
+  transition: background-color 0.3s ease;
+
+  &:hover:not(:disabled) {
+    background-color: #68A84C;
+  }
 `;
 
 const Vazio = styled.p`
   text-align: center;
-  color: #cfe2f3;
+  color: #828282;
   padding: 20px 0;
 `;
 
 const Aviso = styled.div`
-  background-color: rgba(255, 204, 0, 0.15);
-  border-left: 4px solid #ffcc00;
+  background-color: #F2E8D5;
+  border-left: 4px solid #68A84C;
   padding: 10px 15px;
   border-radius: 4px;
   margin-bottom: 20px;
   font-size: 13px;
-  color: #ffeb99;
+  color: #2E6B6B;
 `;
 
 const Voltar = styled.p`
-  color: white;
+  color: #666;
   text-align: center;
   margin-top: 20px;
 
   a {
-    color: #ffcc00;
+    color: #2E6B6B;
     font-weight: 600;
     text-decoration: none;
+
+    &:hover {
+      color: #68A84C;
+      text-decoration: underline;
+    }
   }
 `;
 
@@ -135,7 +150,7 @@ function PaginaFrequenciaAluno() {
       </Aviso>
 
       {msg && (
-        <p style={{ textAlign: 'center', color: '#ffcc00', fontWeight: 600 }}>
+        <p style={{ textAlign: 'center', color: '#2E6B6B', fontWeight: 600 }}>
           {msg}
         </p>
       )}
@@ -151,7 +166,7 @@ function PaginaFrequenciaAluno() {
           <Card key={a._id}>
             <strong>{a.disciplina || 'Aula'}</strong> — {a.titulo || 'Sem título'}
             {a.prazo && (
-              <p style={{ fontSize: 13, color: '#cfe2f3', margin: '6px 0' }}>
+              <p style={{ fontSize: 13, color: '#666', margin: '6px 0' }}>
                 Aberta até{' '}
                 {new Date(a.prazo).toLocaleString('pt-BR', {
                   dateStyle: 'short',

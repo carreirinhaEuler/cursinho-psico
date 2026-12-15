@@ -1,6 +1,7 @@
 import React, { useState, useContext } from 'react';
 import styled from 'styled-components';
 import { AuthContext } from '../../../App';
+import { API_URL } from '../../../services/api';
 
 const Container = styled.div`
   width: 100%;
@@ -12,14 +13,14 @@ const Botao_aprovar = styled.button`
   transition: background-color 0.3s ease;
   padding: 1rem 1.5rem;
   margin: 1rem;
-  background-color: #28a745;
+  background-color: #68A84C;
   border: none;
   border-radius: 0.75rem;
   text-align: center;
   height: 50px;
 
   &:hover {
-    background-color: #218838;
+    background-color: #56913d;
   }
 `;
 
@@ -36,8 +37,8 @@ const Botao_remover = styled.button`
   height: 50px;
 
   &:hover {
-    color: #002549;
-    background-color: #da2c43;
+    color: white;
+    background-color: #c82333;
   }
 `;
 
@@ -111,7 +112,7 @@ const StatusTag = styled.span`
   color: #fff;
   margin-left: 0.5rem;
   background-color: ${({ $status }) => {
-    if ($status === 'aprovado') return '#28a745';
+    if ($status === 'aprovado') return '#68A84C';
     if ($status === 'rejeitado') return '#dc3545';
     return '#6c757d';
   }};
@@ -122,16 +123,19 @@ const ConfirmacaoContainer = styled.div`
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
-  background-color: #003466;
-  border-radius: 8px;
-  padding: 20px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  background-color: #fff;
+  border-top: 6px solid #68A84C;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
   z-index: 1000;
-  color: white;
+  color: #333;
+  max-width: 90%;
 `;
 
 const ConfirmacaoTitulo = styled.h2`
-  color: #ffcc00;
+  color: #2E6B6B;
+  font-family: 'Crete Round', serif;
   margin-bottom: 10px;
 `;
 
@@ -139,11 +143,12 @@ const ConfirmacaoBotoes = styled.div`
   display: flex;
   justify-content: space-around;
   margin-top: 20px;
+  gap: 1rem;
 `;
 
 const BotaoConfirmacao = styled.button`
-  color: ${({ $cancelar }) => ($cancelar ? '#003466' : 'white')};
-  background-color: ${({ $cancelar }) => ($cancelar ? '#ffcc00' : '#dc3545')};
+  color: ${({ $cancelar }) => ($cancelar ? '#2E6B6B' : 'white')};
+  background-color: ${({ $cancelar }) => ($cancelar ? '#F2E8D5' : '#dc3545')};
   border: none;
   padding: 10px 20px;
   cursor: pointer;
@@ -151,13 +156,13 @@ const BotaoConfirmacao = styled.button`
   align-items: center;
   justify-content: center;
   font-size: 14px;
-  font-weight: 500;
+  font-weight: 600;
   text-transform: uppercase;
   border-radius: 8px;
   transition: background-color 0.3s ease;
 
   &:hover {
-    background-color: ${({ $cancelar }) => ($cancelar ? '#ffbf00' : '#c82333')};
+    background-color: ${({ $cancelar }) => ($cancelar ? '#e6d8bd' : '#c82333')};
   }
 
   @media (max-width: 600px) {
@@ -180,7 +185,7 @@ const PessoaList = ({ items }) => {
   const confirmarDelecao = async () => {
     try {
       const response = await authAxios.delete(
-        `http://localhost:3003/user/delete/${usuarioParaDeletar._id}`
+        `${API_URL}/user/delete/${usuarioParaDeletar._id}`
       );
       if (response.status === 200) {
         window.location.reload();
@@ -198,7 +203,7 @@ const PessoaList = ({ items }) => {
   const aprovarProfessor = async (id) => {
     try {
       const response = await authAxios.patch(
-        `http://localhost:3003/user/aprovarProfessor/${id}`,
+        `${API_URL}/user/aprovarProfessor/${id}`,
         { status: 'aprovado' }
       );
       if (response.status === 200) {

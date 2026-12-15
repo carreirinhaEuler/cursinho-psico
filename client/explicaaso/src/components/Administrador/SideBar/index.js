@@ -2,6 +2,7 @@
 import styled from "styled-components";
 import React, { useContext, useRef, useState, useEffect } from "react";
 import { AuthContext } from "../../../App";
+import { API_URL } from '../../../services/api';
 import Engrenagem from '../../../images/logos/engre.jpg';
 import { Link } from 'react-router-dom';
 
@@ -42,7 +43,7 @@ const Botao = styled.button`
   border-color: ${({ $ativo }) => ($ativo ? '#2E6B6B' : '#2E6B6B')};
 
   &:hover {
-    color: ${({ $ativo }) => ($ativo ? '#FFFFFF' : '#002549')};
+    color: ${({ $ativo }) => ($ativo ? '#FFFFFF' : '#1f4d4d')};
     background-color: ${({ $ativo }) => ($ativo ? '#1f4d4d' : '#cceeff')};
   }
 `;
@@ -62,7 +63,7 @@ const Botao_cadastrar = styled.button`
   box-sizing: border-box;
 
   &:hover {
-    background-color: #2E6B6B;
+    background-color: #1f4d4d;
   }
 `;
 
@@ -151,7 +152,7 @@ function SideBar(props) {
 
     try {
       const response = await authAxios.get(
-        `http://localhost:3003/user/listByTipo?tipoUsuario=${type}`
+        `${API_URL}/user/listByTipo?tipoUsuario=${type}`
       );
       if (response.status === 200) {
         props.handleSelectedUsuarios(response.data);
@@ -165,11 +166,10 @@ function SideBar(props) {
   useEffect(() => {
     const abaInicial = props.abaAtiva;
     if (abaInicial === 'aluno' || abaInicial === 'professor') {
-      // Chama apenas a busca, sem re-disparar onTrocarAba
       (async () => {
         try {
           const response = await authAxios.get(
-            `http://localhost:3003/user/listByTipo?tipoUsuario=${abaInicial}`
+            `${API_URL}/user/listByTipo?tipoUsuario=${abaInicial}`
           );
           if (response.status === 200) {
             props.handleSelectedUsuarios?.(response.data);
@@ -180,7 +180,7 @@ function SideBar(props) {
       })();
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // roda só na montagem do SideBar
+  }, []);
 
   const handleEscolherFoto = () => {
     fileInputRef.current?.click();
@@ -202,7 +202,7 @@ function SideBar(props) {
       formData.append('foto', file);
 
       const response = await authAxios.post(
-        'http://localhost:3003/user/avatar',
+        `${API_URL}/user/avatar`,
         formData,
         { headers: { 'Content-Type': 'multipart/form-data' } }
       );
