@@ -1,23 +1,23 @@
-import mongoose from "mongoose";
+// server/models/noticiaPost.models.js
+import mongoose from 'mongoose';
 
-const noticiaPostSchema = new mongoose.Schema({
-    id: {
-        type: mongoose.Schema.Types.ObjectId
+const noticiaPostSchema = new mongoose.Schema(
+  {
+    titulo: { type: String, required: true },
+    texto: { type: String, required: true },
+    autor: { type: String, default: '' },
+    data: { type: Date, default: Date.now },
+    imagem: { type: String, default: '' },
+    ano: {
+      type: Number,
+      index: true,
+      default: () => new Date().getFullYear(),
     },
-    titulo: {
-        type: String, required: true
-    },
-    texto: {
-        type: String, required: true
-    },
-    autor: {
-        type: String, required: true
-    },
-    data: {
-        type: Date, required: true
-    }
-}, {versionKey: false});
+  },
+  { versionKey: false, timestamps: true }
+);
 
-const noticiaPost = mongoose.model("noticiaPost", noticiaPostSchema);
+const noticiaPost =
+  mongoose.models.noticiaPost || mongoose.model('noticiaPost', noticiaPostSchema);
 
 export default noticiaPost;

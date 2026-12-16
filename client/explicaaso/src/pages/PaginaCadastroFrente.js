@@ -126,7 +126,6 @@ function PaginaCadastroFrente() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  // 🔹 Lê o ano da URL; se não vier, usa o ano atual
   const ano = Number(searchParams.get('ano')) || new Date().getFullYear();
 
   const handleAdicionarFrente = async (e) => {
@@ -149,7 +148,8 @@ function PaginaCadastroFrente() {
         setNomeFrente('');
         setImagemLogo('');
         setFeedbackSucesso('Frente adicionada com sucesso!');
-        navigate(`/pagina-aluno/${materia.materia}?ano=${ano}`);
+        // 🔹 Volta para o painel admin na aba Matérias e ano atual
+        navigate(`/pagina-administrador?ano=${ano}&aba=materias`);
       } else {
         setFeedbackErro('Erro ao adicionar frente.');
       }

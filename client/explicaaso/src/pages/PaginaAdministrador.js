@@ -34,11 +34,14 @@ const AnoSelector = styled.div`
 
 function PaginaAdministrador({ isMobile }) {
   const authAxios = useContext(AuthContext);
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+
   const [anoSelecionado, setAnoSelecionado] = useState(
     () => Number(searchParams.get('ano')) || 2026
   );
-  const [abaAtiva, setAbaAtiva] = useState('alunos');
+  const [abaAtiva, setAbaAtiva] = useState(
+    () => searchParams.get('aba') || 'alunos'
+  );
   const [configMatricula, setConfigMatricula] = useState(null);
 
   useEffect(() => {
@@ -53,6 +56,16 @@ function PaginaAdministrador({ isMobile }) {
     buscarConfig();
   }, [anoSelecionado, authAxios]);
 
+  const mudarAba = (novaAba) => {
+    setAbaAtiva(novaAba);
+    setSearchParams({ ano: anoSelecionado, aba: novaAba });
+  };
+
+  const mudarAno = (novoAno) => {
+    setAnoSelecionado(novoAno);
+    setSearchParams({ ano: novoAno, aba: abaAtiva });
+  };
+
   return (
     <DashboardLayout
       title="Painel Administrativo"
@@ -65,12 +78,12 @@ function PaginaAdministrador({ isMobile }) {
         { key: 'materias', label: 'Matérias' },
       ]}
       activeNav={abaAtiva}
-      onNavChange={setAbaAtiva}
+      onNavChange={mudarAba}
     >
       <AnoSelector>
-        <button onClick={() => setAnoSelecionado((a) => a - 1)}>‹</button>
+        <button onClick={() => mudarAno(anoSelecionado - 1)}>‹</button>
         <span>Ano: {anoSelecionado}</span>
-        <button onClick={() => setAnoSelecionado((a) => a + 1)}>›</button>
+        <button onClick={() => mudarAno(anoSelecionado + 1)}>›</button>
       </AnoSelector>
 
       {abaAtiva === 'alunos' && (

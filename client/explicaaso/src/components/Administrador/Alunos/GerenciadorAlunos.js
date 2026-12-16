@@ -3,20 +3,49 @@ import React, { useEffect, useState, useContext } from 'react';
 import styled from 'styled-components';
 import { AuthContext } from '../../../App';
 import { API_URL } from '../../../services/api';
+import { theme } from '../../../styles/theme';
 
 const Box = styled.div`
-  background: #fff;
-  border-radius: 12px;
+  background: ${theme.colors.surface};
+  border-radius: ${theme.radii.lg};
   padding: 1.5rem;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  box-shadow: ${theme.shadows.sm};
 `;
 
 const Secao = styled.div`
   margin-bottom: 2rem;
+  h3 { color: ${theme.colors.primary}; margin-bottom: 0.5rem; }
+`;
 
-  h3 {
-    color: #2E6B6B;
-    margin-bottom: 0.5rem;
+const ControleMatricula = styled.div`
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  background: ${theme.colors.background};
+  padding: 1rem;
+  border-radius: ${theme.radii.md};
+  border-left: 4px solid ${theme.colors.primary};
+  margin-bottom: 1rem;
+
+  .linha-datas {
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  label {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: ${theme.colors.primary};
+    gap: 0.25rem;
+  }
+
+  input[type="date"] {
+    padding: 0.4rem;
+    border: 1px solid ${theme.colors.border};
+    border-radius: ${theme.radii.sm};
   }
 `;
 
@@ -27,14 +56,35 @@ const Tabela = styled.table`
 
   th, td {
     padding: 0.5rem;
-    border-bottom: 1px solid #eee;
+    border-bottom: 1px solid ${theme.colors.border};
     text-align: left;
   }
 
   th {
-    background: #f4f6fa;
-    color: #333;
+    background: ${theme.colors.background};
+    color: ${theme.colors.primary};
   }
+`;
+
+const InputSala = styled.input`
+  width: 90px;
+  padding: 0.3rem;
+  border: 1px solid ${theme.colors.border};
+  border-radius: ${theme.radii.sm};
+  font-size: 0.8rem;
+`;
+
+const Botao = styled.button`
+  background: ${theme.colors.primary};
+  color: #fff;
+  border: none;
+  border-radius: ${theme.radii.sm};
+  padding: 0.3rem 0.6rem;
+  cursor: pointer;
+  font-size: 0.75rem;
+  margin-left: 0.4rem;
+
+  &:hover { background: ${theme.colors.primaryDark}; }
 `;
 
 const Badge = styled.span`
@@ -53,27 +103,31 @@ const Badge = styled.span`
   }};
 `;
 
-const Botao = styled.button`
-  background: #2E6B6B;
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 0.35rem 0.7rem;
-  cursor: pointer;
-  font-size: 0.75rem;
-  margin-right: 0.3rem;
-
-  &:hover { background: #1f4d4d; }
-`;
-
 function GerenciadorAlunos({ ano, configMatricula, onAtualizarConfig }) {
   const authAxios = useContext(AuthContext);
   const [alunos, setAlunos] = useState([]);
+  const [dataAbertura, setDataAbertura] = useState('');
+  const [dataEncerramento, setDataEncerramento] = useState('');
+
+  useEffect(() => {
+    if (configMatricula) {
+      setDataAbertura(
+        configMatricula.dataAbertura
+          ? configMatricula.dataAbertura.slice(0, 10)
+          : new Date().toISOString().slice(0, 10)
+      );
+      setDataEncerramento(
+        configMatricula.dataEncerramento
+          ? configMatricula.dataEncerramento.slice(0, 10)
+          : ''
+      );
+    }
+  }, [configMatricula]);
 
   const carregar = async () => {
     try {
       const res = await authAxios.get(`${API_URL}/matricula/alunos/${ano}`);
-      setAlunos(res.data);
+      setAlunos(res.data || []);
     } catch {
       setAlunos([]);
     }
@@ -84,42 +138,115 @@ function GerenciadorAlunos({ ano, configMatricula, onAtualizarConfig }) {
   }, [ano, authAxios]);
 
   const ativos = alunos.filter((a) => a.status === 'matriculado');
-  const tabelaPontuacao = alunos.filter((a) => a.status === 'inscrito').sort((a, b) => b.pontuacao - a.pontuacao);
-  const listaEspera = alunos.filter((a) => a.status === 'em_espera').sort((a, b) => a.ordemEnvio - b.ordemEnvio);
+  const tabelaPontuacao = alunos
+    .filter((a) => a.status === 'inscrito')
+    .sort((a, b) => b.pontuacao - a.pontuacao);
+  const listaEspera = alunos
+    .filter((a) => a.status === 'em_espera')
+    .sort((a, b) => a.ordemEnvio - b.ordemEnvio);
   const chamados = alunos.filter((a) => a.status === 'chamado');
 
-  const alternarInscricoes = async () => {
-    const novoEstado = !configMatricula?.inscricoesAbertas;
+  const abrirInscricoes = async () => {
+    if (!dataEncerramento) return alert('Defina a data de encerramento.');
     await authAxios.put(`${API_URL}/matricula/config/${ano}`, {
-      inscricoesAbertas: novoEstado,
-      dataEncerramento: configMatricula?.dataEncerramento || new Date(Date.now() + 30 * 86400000),
+      inscricoesAbertas: true,
+      dataAbertura: dataAbertura || new Date().toISOString(),
+      dataEncerramento,
       modoPosEncerramento: configMatricula?.modoPosEncerramento || 'lista_espera',
     });
     onAtualizarConfig();
+  };
+
+  const encerrarInscricoes = async () => {
+    await authAxios.put(`${API_URL}/matricula/config/${ano}`, {
+      inscricoesAbertas: false,
+      dataAbertura: configMatricula?.dataAbertura || dataAbertura,
+      dataEncerramento: configMatricula?.dataEncerramento || dataEncerramento,
+      modoPosEncerramento: configMatricula?.modoPosEncerramento || 'lista_espera',
+    });
+    onAtualizarConfig();
+  };
+
+  const salvarSala = async (id, sala) => {
+    try {
+      await authAxios.put(`${API_URL}/matricula/aluno/${id}/sala`, { sala });
+      carregar();
+    } catch {
+      alert('Não foi possível salvar a sala.');
+    }
   };
 
   return (
     <Box>
       <Secao>
         <h2>Gestão de Matrículas — {ano}</h2>
-        <p>
-          Inscrições: <strong>{configMatricula?.inscricoesAbertas ? 'ABERTAS' : 'ENCERRADAS'}</strong>
-        </p>
-        <Botao onClick={alternarInscricoes}>
-          {configMatricula?.inscricoesAbertas ? 'Encerrar Inscrições' : 'Abrir Inscrições'}
-        </Botao>
+        <ControleMatricula>
+          <div>
+            <strong>Status:</strong>{' '}
+            {configMatricula?.inscricoesAbertas ? 'ABERTAS' : 'ENCERRADAS'}
+          </div>
+          <div className="linha-datas">
+            <label>
+              Data de abertura
+              <input
+                type="date"
+                value={dataAbertura}
+                onChange={(e) => setDataAbertura(e.target.value)}
+              />
+            </label>
+            <label>
+              Data de encerramento
+              <input
+                type="date"
+                value={dataEncerramento}
+                onChange={(e) => setDataEncerramento(e.target.value)}
+              />
+            </label>
+          </div>
+          {configMatricula?.inscricoesAbertas ? (
+            <Botao onClick={encerrarInscricoes}>Encerrar Inscrições</Botao>
+          ) : (
+            <Botao onClick={abrirInscricoes}>Abrir Inscrições</Botao>
+          )}
+        </ControleMatricula>
       </Secao>
 
       <Secao>
         <h3>Alunos Ativos ({ativos.length})</h3>
         <Tabela>
           <thead>
-            <tr><th>Nome</th><th>E-mail</th><th>Telefone</th><th>Status</th></tr>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Telefone</th>
+              <th>Sala</th>
+              <th>Status</th>
+            </tr>
           </thead>
           <tbody>
             {ativos.map((a) => (
               <tr key={a._id}>
-                <td>{a.nome}</td><td>{a.email}</td><td>{a.telefone}</td>
+                <td>{a.nome}</td>
+                <td>{a.email}</td>
+                <td>{a.telefone}</td>
+                <td>
+                  <InputSala
+                    defaultValue={a.sala || ''}
+                    id={`sala-${a._id}`}
+                    placeholder="Ex: Sala 15"
+                  />
+                  <Botao
+                    type="button"
+                    onClick={() =>
+                      salvarSala(
+                        a._id,
+                        document.getElementById(`sala-${a._id}`).value
+                      )
+                    }
+                  >
+                    Salvar
+                  </Botao>
+                </td>
                 <td><Badge $status={a.status}>Matriculado</Badge></td>
               </tr>
             ))}
@@ -136,12 +263,18 @@ function GerenciadorAlunos({ ano, configMatricula, onAtualizarConfig }) {
           <tbody>
             {tabelaPontuacao.map((a, idx) => (
               <tr key={a._id}>
-                <td>{idx + 1}º</td><td>{a.nome}</td><td>{a.pontuacao}</td>
+                <td>{idx + 1}º</td>
+                <td>{a.nome}</td>
+                <td>{a.pontuacao}</td>
                 <td>
-                  <Botao onClick={async () => {
-                    await authAxios.post(`${API_URL}/matricula/chamar/${a._id}`);
-                    carregar();
-                  }}>Chamar</Botao>
+                  <Botao
+                    onClick={async () => {
+                      await authAxios.post(`${API_URL}/matricula/chamar/${a._id}`);
+                      carregar();
+                    }}
+                  >
+                    Chamar
+                  </Botao>
                 </td>
               </tr>
             ))}
@@ -158,12 +291,18 @@ function GerenciadorAlunos({ ano, configMatricula, onAtualizarConfig }) {
           <tbody>
             {listaEspera.map((a) => (
               <tr key={a._id}>
-                <td>{a.ordemEnvio}º</td><td>{a.nome}</td><td>{a.email}</td>
+                <td>{a.ordemEnvio}º</td>
+                <td>{a.nome}</td>
+                <td>{a.email}</td>
                 <td>
-                  <Botao onClick={async () => {
-                    await authAxios.post(`${API_URL}/matricula/chamar/${a._id}`);
-                    carregar();
-                  }}>Chamar</Botao>
+                  <Botao
+                    onClick={async () => {
+                      await authAxios.post(`${API_URL}/matricula/chamar/${a._id}`);
+                      carregar();
+                    }}
+                  >
+                    Chamar
+                  </Botao>
                 </td>
               </tr>
             ))}
@@ -181,12 +320,20 @@ function GerenciadorAlunos({ ano, configMatricula, onAtualizarConfig }) {
             <tbody>
               {chamados.map((a) => (
                 <tr key={a._id}>
-                  <td>{a.nome}</td><td>{a.telefone}</td>
+                  <td>{a.nome}</td>
+                  <td>{a.telefone}</td>
                   <td>
-                    <Botao onClick={async () => {
-                      await authAxios.put(`${API_URL}/matricula/confirmar/${a._id}`, { comprovanteUrl: 'confirmado-manualmente' });
-                      carregar();
-                    }}>Confirmar Matrícula</Botao>
+                    <Botao
+                      onClick={async () => {
+                        await authAxios.put(
+                          `${API_URL}/matricula/confirmar/${a._id}`,
+                          { comprovanteUrl: 'confirmado-manualmente' }
+                        );
+                        carregar();
+                      }}
+                    >
+                      Confirmar Matrícula
+                    </Botao>
                   </td>
                 </tr>
               ))}

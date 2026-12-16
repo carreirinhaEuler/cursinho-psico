@@ -1,9 +1,10 @@
-// client/src/Routes.js
+// client/explicaaso/src/Routes.js
 import React from "react";
 import { Routes, Route } from "react-router-dom";
 
 import PaginaSobreNos from './pages/PaginaSobreNos';
 import PaginaNoticias from './pages/PaginaNoticias';
+import PaginaCriarNoticia from './pages/PaginaCriarNoticia';
 import PaginaEditarPostNoticia from './pages/PaginaEditarPostNoticia';
 import PaginaLogin from './pages/PaginaLogin';
 import PaginaContato from './pages/PaginaContato';
@@ -19,6 +20,7 @@ import PaginaEditarPost from './pages/PaginaEditarPost';
 import Frentes from "./components/Disciplina/Frentes";
 import ProtectedRouteAdmin from "./ProtectedRoutes/ProtectedRouteAdmin";
 import ProtectedRouteProfessor from "./ProtectedRoutes/ProtectedRouteProfessor";
+import ProtectedRouteNoticias from "./ProtectedRoutes/ProtectedRouteNoticias";
 import PaginaCadastroFrente from "./pages/PaginaCadastroFrente";
 import PaginaCadastroMaterias from './pages/PaginaCadastroMateria';
 import PaginaMatricula from './pages/PaginaMatricula';
@@ -55,9 +57,16 @@ function Roteador(props) {
 
       {/* ---------- Notícias ---------- */}
       <Route path='/pagina-noticias' element={<PaginaNoticias isMobile={props.isMobile} />} />
-      <Route element={<ProtectedRouteProfessor />}>
-        <Route path='/pagina-noticias/criar-post' element={<PaginaEditarPostNoticia isMobile={props.isMobile} />} />
-        <Route path='/pagina-noticias/editar-post/:idPost' element={<PaginaEditarPostNoticia isMobile={props.isMobile} />} />
+
+      <Route element={<ProtectedRouteNoticias />}>
+        <Route
+          path='/pagina-noticias/criar-post'
+          element={<PaginaCriarNoticia isMobile={props.isMobile} />}
+        />
+        <Route
+          path='/pagina-noticias/editar-post/:idPost'
+          element={<PaginaEditarPostNoticia isMobile={props.isMobile} />}
+        />
       </Route>
 
       {/* ---------- Autenticação ---------- */}

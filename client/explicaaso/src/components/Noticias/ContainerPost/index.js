@@ -1,67 +1,58 @@
+// src/components/Noticias/ContainerPost/index.js
 import styled from 'styled-components';
-import BlocoPost from "../BlocoPost";
-import { useEffect, useState } from "react";
+import { useEffect, useState } from 'react';
 import { jwtDecode } from 'jwt-decode';
+import BlocoPost from '../BlocoPost';
+import { theme } from '../../../styles/theme';
 
 const ContainerPag = styled.div`
-    align-items: center;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    width: 100%;
-
-`
-
-const BTDIV = styled.div`
-    width: ${({$isMobile}) => ($isMobile ? '70%' : '90%')};
-    display: flex;
-    alig-items: center;
-    justify-content: flex-end;
-`
-
-const BTADICIONAR = styled.button`
-    width: 25%;
-    margin: 0 1%;
-    padding: ${({$isMobile}) => $isMobile ? "1% 0" : "1% 0"};
-    background-color: #FFCC00;
-    border: none;
-    border-radius: 10px;
-    color: #003466;
-    font-size: ${({$isMobile}) => $isMobile ? "20px" : "30px"};
-    font-weight: 600;
-    text-decoration: none;
-    cursor: pointer;
-`
+  align-items: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  background-color: ${theme.colors.background};
+  padding: 1rem;
+  box-sizing: border-box;
+`;
 
 function ContainerPost(props) {
-    const [editor, setEditor] = useState('');
+  const [editor, setEditor] = useState('');
 
-    //Pegamos do token armazenado em local storage o tipo do usuário
-    //autenticado, a fim de definir se ele tem permissão pra edição ou não
-    useEffect(() => {
-        const token = localStorage.getItem('token');
-        setEditor(token ? jwtDecode(token).tipoUsuario : '');
-        
+  useEffect(() => {
+    const loadEditor = () => {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        setEditor('');
+        return;
+      }
+      try {
+        const decoded = jwtDecode(token);
+        const tipo = decoded.tipo || decoded.tipoUsuario || '';
+        setEditor(String(tipo).toLowerCase());
+      } catch {
+        setEditor('');
+      }
+    };
 
-        window.addEventListener("storage", () => {
-            const token = localStorage.getItem('token');
-            setEditor(token ? jwtDecode(token).tipoUsuario : '');
-        })
-    }, [editor]);
-    
+    loadEditor();
+    window.addEventListener('storage', loadEditor);
+    return () => window.removeEventListener('storage', loadEditor);
+  }, []);
 
-    return (
-        <ContainerPag>
-            <BlocoPost
-            isMobile={props.isMobile}
-            titulopost = {props.noticiaPost.titulo} 
-            textopost = {props.noticiaPost.texto}
-            autorpost={props.noticiaPost.autor}
-            datapost={props.noticiaPost.data}
-            idPost={props.noticiaPost._id}
-            editor={editor}/>
-        </ContainerPag>
-    )
+  return (
+    <ContainerPag>
+      <BlocoPost
+        isMobile={props.isMobile}
+        titulopost={props.noticiaPost.titulo}
+        textopost={props.noticiaPost.texto}
+        autorpost={props.noticiaPost.autor}
+        datapost={props.noticiaPost.data}
+        idPost={props.noticiaPost._id}
+        editor={editor}
+      />
+    </ContainerPag>
+  );
 }
 
 export default ContainerPost;

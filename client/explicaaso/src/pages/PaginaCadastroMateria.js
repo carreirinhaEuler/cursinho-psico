@@ -158,7 +158,6 @@ function PaginaCadastroMateria() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
-  // 🔹 Lê o ano da URL; se não vier, usa o ano atual
   const ano = Number(searchParams.get('ano')) || new Date().getFullYear();
 
   const handleFrenteChange = (index, field, value) => {
@@ -202,7 +201,8 @@ function PaginaCadastroMateria() {
         setImagemLogo('');
         setFrentes([{ nome: '', imagemLogo: '' }]);
         setFeedbackSucesso('Matéria adicionada com sucesso!');
-        navigate(`/pagina-administrador?ano=${ano}`);
+        // 🔹 Mantém o ano e volta direto para a aba Matérias
+        navigate(`/pagina-administrador?ano=${ano}&aba=materias`);
       }
     } catch (error) {
       console.error('Erro ao enviar o formulário:', error);

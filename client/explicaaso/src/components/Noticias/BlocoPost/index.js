@@ -1,148 +1,127 @@
-// client/src/components/Noticias/BlocoPost/index.js
-import styled from "styled-components";
+// src/components/Noticias/BlocoPost/index.js
+import styled from 'styled-components';
 import '../../EditorTexto/RichText/styles.css';
-import { useNavigate, NavLink as Link } from "react-router-dom";
-import { useContext } from "react";
-import { AuthContext } from "../../../App";
-import { API_URL } from "../../../services/api";
+import { useNavigate, NavLink as Link } from 'react-router-dom';
+import { useContext } from 'react';
+import { AuthContext } from '../../../App';
+import { API_URL } from '../../../services/api';
+import { theme } from '../../../styles/theme';
 
 const BlocoInfo = styled.div`
-  align-items: center;
-  background-color: #FAFAF5;
-  border-left: 6px solid #68A84C;
-  border-radius: 12px;
+  background-color: ${theme.colors.surface};
+  border-left: 6px solid ${theme.colors.secondary};
+  border-radius: ${theme.radii.lg};
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  margin: 40px;
   width: ${({ $isMobile }) => ($isMobile ? '95%' : '95%')};
-  padding: 30px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transition: transform 0.3s, box-shadow 0.3s;
-
-  &:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-  }
+  padding: 2rem;
+  margin: 1.5rem auto;
+  box-shadow: ${theme.shadows.sm};
+  transition: transform 0.2s, box-shadow 0.2s;
 `;
 
 const TITLEPOST = styled.h3`
-  color: #2E6B6B;
-  font-size: ${({ $isMobile }) => ($isMobile ? '2rem' : '4rem')};
-  margin: 20px 0;
-  font-family: 'Crete Round', serif;
+  color: ${theme.colors.primary};
+  font-family: ${theme.fonts.title};
+  font-size: ${({ $isMobile }) => ($isMobile ? '1.8rem' : '2.6rem')};
+  margin: 0.5rem 0 1rem 0;
   font-weight: 600;
   text-align: ${({ $isMobile }) => ($isMobile ? 'center' : 'left')};
 `;
 
+const META = styled.div`
+  font-size: 0.85rem;
+  color: ${theme.colors.textMuted};
+  margin-bottom: 1rem;
+`;
+
 const TEXTOPOST = styled.div`
-  color: #333;
-  font-size: ${({ $isMobile }) => ($isMobile ? '1.5rem' : '2rem')};
-  margin: 5%;
+  color: ${theme.colors.text};
+  font-size: ${({ $isMobile }) => ($isMobile ? '1rem' : '1.15rem')};
+  line-height: 1.7;
+  font-family: ${theme.fonts.body};
   text-align: ${({ $isMobile }) => ($isMobile ? 'center' : 'justify')};
-  line-height: 1.6;
-  font-family: 'Helvetica Neue', sans-serif;
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-line-clamp: 10;
-  -webkit-box-orient: vertical;
-`;
 
-const EDITBUTTON = styled.button`
-  width: 100%;
-  height: 50px;
-  background-color: #2E6B6B;
-  border: none;
-  border-radius: 10px;
-  color: #fff;
-  font-size: ${({ $isMobile }) => ($isMobile ? "20px" : "30px")};
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.3s;
-
-  &:hover {
-    background-color: #1f4d4d;
+  /* Mantém as listas visíveis dentro do post publicado */
+  ul, ol {
+    padding-left: 1.6rem;
+    margin: 0.5rem 0;
   }
-`;
-
-const DELETEBUTTON = styled.button`
-  width: 20%;
-  margin: ${({ $isMobile }) => ($isMobile ? "3% 0" : "3% 0")};
-  padding: ${({ $isMobile }) => ($isMobile ? "1% 0" : "1% 0")};
-  height: 50px;
-  background-color: #dc3545;
-  border: none;
-  border-radius: 10px;
-  color: #fff;
-  font-size: ${({ $isMobile }) => ($isMobile ? "20px" : "30px")};
-  font-weight: 600;
-  text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.3s;
-
-  &:hover {
-    background-color: #c82333;
+  ul { list-style: disc !important; }
+  ol { list-style: decimal !important; }
+  li {
+    list-style: inherit !important;
+    display: list-item !important;
   }
 `;
 
 const BTDIV = styled.div`
   width: 100%;
   display: flex;
-  justify-content: space-around;
-  align-items: center;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-bottom: 1rem;
+`;
+
+const EDITBUTTON = styled.button`
+  background-color: ${theme.colors.primary};
+  color: #fff;
+  border: none;
+  border-radius: ${theme.radii.md};
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover { background-color: ${theme.colors.primaryDark}; }
+`;
+
+const DELETEBUTTON = styled.button`
+  background-color: ${theme.colors.danger};
+  color: #fff;
+  border: none;
+  border-radius: ${theme.radii.md};
+  padding: 0.5rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover { background-color: ${theme.colors.dangerDark}; }
 `;
 
 const LINK = styled(Link)`
-  width: ${({ $isMobile }) => ($isMobile ? '80%' : '20%')};
-  margin: 3% 0;
-  padding: 1% 0;
-  border: none;
-  border-radius: 10px;
-  color: #fff;
-  font-size: ${({ $isMobile }) => ($isMobile ? '1rem' : '1.5rem')};
-  font-weight: 600;
-  text-align: center;
   text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.3s;
 `;
 
-function BlocoPost({ isMobile, titulopost, textopost, autorpost, datapost, idPost, editor }) {
+function BlocoPost({
+  isMobile,
+  titulopost,
+  textopost,
+  autorpost,
+  datapost,
+  idPost,
+  editor,
+}) {
   const navigate = useNavigate();
   const authAxios = useContext(AuthContext);
 
-  const renderTexto = (textopost) => {
-    if (textopost) {
-      return (
-        <TEXTOPOST
-          $isMobile={isMobile}
-          dangerouslySetInnerHTML={{ __html: textopost }}
-        ></TEXTOPOST>
-      );
-    }
-  };
+  const isAdmin = (editor || '').toLowerCase() === 'administrador' || (editor || '').toLowerCase() === 'admin';
 
   const handleDelete = async () => {
-    await authAxios
-      .delete(`${API_URL}/noticia/delete/${idPost}`)
-      .then(() => {
-        console.log('Noticia post deletado com sucesso');
-        navigate('/pagina-noticias');
-      })
-      .catch((error) => {
-        console.error('Error deleting noticia post:', error);
-      });
+    if (!window.confirm('Remover esta notícia?')) return;
+    try {
+      await authAxios.delete(`${API_URL}/noticia/delete/${idPost}`);
+      navigate('/pagina-noticias');
+    } catch (error) {
+      console.error('Error deleting noticia post:', error);
+    }
   };
 
   return (
     <BlocoInfo $isMobile={isMobile}>
-      {(editor === 'administrador' || editor === 'professor') && (
+      {isAdmin && (
         <BTDIV>
-          <LINK
-            to={`/pagina-noticias/editar-post/${idPost}`}
-            style={{ textDecoration: 'none' }}
-          >
+          <LINK to={`/pagina-noticias/editar-post/${idPost}`}>
             <EDITBUTTON $isMobile={isMobile}>Editar</EDITBUTTON>
           </LINK>
           <DELETEBUTTON $isMobile={isMobile} onClick={handleDelete}>
@@ -152,9 +131,20 @@ function BlocoPost({ isMobile, titulopost, textopost, autorpost, datapost, idPos
       )}
 
       <TITLEPOST $isMobile={isMobile}>{titulopost}</TITLEPOST>
-      <TEXTOPOST $isMobile={isMobile} className="tiptap">
-        {renderTexto(textopost)}
-      </TEXTOPOST>
+
+      {(autorpost || datapost) && (
+        <META $isMobile={isMobile}>
+          {autorpost ? `Por ${autorpost}` : ''}
+          {autorpost && datapost ? ' · ' : ''}
+          {datapost ? new Date(datapost).toLocaleDateString('pt-BR') : ''}
+        </META>
+      )}
+
+      <TEXTOPOST
+        $isMobile={isMobile}
+        className="tiptap"
+        dangerouslySetInnerHTML={{ __html: textopost || '' }}
+      />
     </BlocoInfo>
   );
 }

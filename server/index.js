@@ -87,6 +87,7 @@ app.use('/calendario', calendarioRoutes);
 app.use('/matricula', matriculaRoutes);
 app.use('/ges', gesRoutes);
 app.use('/simulados', simuladosRoutes);
+app.use('/uploads', express.static('uploads'));
 
 // ═══════════════════════════════════════════════════
 // 404 + error handler global

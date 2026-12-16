@@ -213,4 +213,20 @@ router.put('/perfil/:ano', async (req, res) => {
   }
 });
 
+// PUT /matricula/aluno/:id/sala
+router.put('/aluno/:id/sala', async (req, res) => {
+  try {
+    const { sala } = req.body;
+    const aluno = await Aluno.findByIdAndUpdate(
+      req.params.id,
+      { sala: sala || '' },
+      { new: true }
+    );
+    if (!aluno) return res.status(404).json({ message: 'Aluno não encontrado' });
+    return res.json({ message: 'Sala atualizada', aluno });
+  } catch (err) {
+    return res.status(500).json({ message: err.message });
+  }
+});
+
 export default router;

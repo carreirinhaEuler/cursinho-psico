@@ -1,4 +1,4 @@
-// client/explicaaso/src/components/Professor/SimuladosProfessor/index.js
+// src/components/Professor/SimuladosProfessor/index.js
 import React, { useEffect, useState, useContext } from 'react';
 import styled from 'styled-components';
 import { AuthContext } from '../../../App';
@@ -27,85 +27,166 @@ const Titulo = styled.h1`
   margin: 0 0 1rem 0;
 `;
 
-const CardVazio = styled.div`
-  background: ${theme.colors.surface};
-  border: 2px dashed ${theme.colors.border};
-  border-radius: ${theme.radii.lg};
-  padding: 2.5rem 1.5rem;
-  text-align: center;
-  color: ${theme.colors.textMuted};
-  font-size: 0.95rem;
+const Filtro = styled.select`
+  padding: 0.5rem;
+  border: 1px solid ${theme.colors.border};
+  border-radius: ${theme.radii.md};
+  margin-bottom: 1rem;
 `;
 
-const Tabela = styled.table`
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.85rem;
+const Grafico = styled.div`
+  display: flex;
+  gap: 1rem;
+  align-items: flex-end;
+  height: 220px;
+  padding: 1rem;
+  background: ${theme.colors.background};
+  border-radius: ${theme.radii.md};
+  overflow-x: auto;
+`;
 
-  th, td {
-    padding: 0.6rem;
-    border-bottom: 1px solid ${theme.colors.border};
-    text-align: left;
+const GrupoSala = styled.div`
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 90px;
+
+  .barras {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 160px;
   }
 
-  th {
-    background: ${theme.colors.background};
+  .barra {
+    width: 10px;
+    background: ${theme.colors.secondary};
+    border-radius: 3px 3px 0 0;
+  }
+
+  .label {
+    font-size: 0.75rem;
+    font-weight: 600;
     color: ${theme.colors.primary};
   }
 `;
 
-function SimuladosProfessor({ ano, isMobile }) {
+const Legenda = styled.div`
+  display: flex;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  font-size: 0.75rem;
+  margin-top: 0.5rem;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+  }
+
+  i {
+    width: 10px;
+    height: 10px;
+    background: ${({ $cor }) => $cor};
+    display: inline-block;
+    border-radius: 2px;
+  }
+`;
+
+function SimuladosProfessor({ ano }) {
   const authAxios = useContext(AuthContext);
-  const [simulados, setSimulados] = useState([]);
+  const [materias, setMaterias] = useState([]);
+  const [materiaFiltro, setMateriaFiltro] = useState('');
+  const [dados, setDados] = useState({ faixas: [], distribuicao: {} });
 
   useEffect(() => {
-    const carregar = async () => {
+    const carregarMaterias = async () => {
       try {
-        const res = await authAxios.get(`${API_URL}/simulados/professor`, {
+        const res = await authAxios.get(`${API_URL}/materias/listMat`, {
           params: { ano },
         });
-        setSimulados(res.data || []);
+        const lista = res.data || [];
+        setMaterias(lista);
+        if (lista.length > 0) setMateriaFiltro(lista[0].nome);
       } catch {
-        setSimulados([]);
+        setMaterias([]);
       }
     };
-    carregar();
+    carregarMaterias();
   }, [ano, authAxios]);
 
+  useEffect(() => {
+    if (!materiaFiltro) return;
+    const carregarDistribuicao = async () => {
+      try {
+        const res = await authAxios.get(`${API_URL}/simulados/professor/distribuicao`, {
+          params: { ano, materia: materiaFiltro },
+        });
+        setDados(res.data);
+      } catch {
+        setDados({ faixas: [], distribuicao: {} });
+      }
+    };
+    carregarDistribuicao();
+  }, [ano, materiaFiltro, authAxios]);
+
+  const cores = ['#F5C400', '#A8D1F0', '#F28B82', '#68A84C', '#8C7BB8'];
+  const salas = Object.keys(dados.distribuicao || {});
+
   return (
-    <Container $isMobile={isMobile}>
+    <Container>
       <Titulo>Desempenho das Turmas — {ano}</Titulo>
 
-      {simulados.length === 0 ? (
-        <CardVazio>
-          📊 Nenhum simulado registrado para {ano} ainda. Assim que os alunos enviarem os gabaritos, o desempenho aparecerá aqui.
-        </CardVazio>
-      ) : (
-        <Card>
-          <Tabela>
-            <thead>
-              <tr>
-                <th>Simulado</th>
-                <th>Matéria</th>
-                <th>Média da Turma</th>
-                <th>Maior Nota</th>
-                <th>Menor Nota</th>
-              </tr>
-            </thead>
-            <tbody>
-              {simulados.map((s) => (
-                <tr key={s._id}>
-                  <td>{s.titulo}</td>
-                  <td>{s.materia}</td>
-                  <td>{s.media ?? '-'}</td>
-                  <td>{s.max ?? '-'}</td>
-                  <td>{s.min ?? '-'}</td>
-                </tr>
+      <Card>
+        <label style={{ fontWeight: 600, color: theme.colors.primary }}>
+          Matéria:
+        </label>{' '}
+        <Filtro value={materiaFiltro} onChange={(e) => setMateriaFiltro(e.target.value)}>
+          {materias.map((m) => (
+            <option key={m._id || m.nome} value={m.nome}>
+              {m.nome}
+            </option>
+          ))}
+        </Filtro>
+
+        {salas.length === 0 ? (
+          <p style={{ color: theme.colors.textMuted }}>
+            Nenhum resultado registrado para {materiaFiltro} em {ano}.
+          </p>
+        ) : (
+          <>
+            <Grafico>
+              {salas.map((sala) => (
+                <GrupoSala key={sala}>
+                  <div className="barras">
+                    {dados.distribuicao[sala].map((qtd, idx) => (
+                      <div
+                        key={idx}
+                        className="barra"
+                        style={{
+                          height: `${Math.min(100, qtd * 15)}%`,
+                          background: cores[idx % cores.length],
+                        }}
+                        title={`${dados.faixas[idx]}: ${qtd} alunos`}
+                      />
+                    ))}
+                  </div>
+                  <span className="label">{sala}</span>
+                </GrupoSala>
               ))}
-            </tbody>
-          </Tabela>
-        </Card>
-      )}
+            </Grafico>
+
+            <Legenda>
+              {dados.faixas.map((faixa, idx) => (
+                <span key={faixa}>
+                  <i style={{ background: cores[idx % cores.length] }} /> {faixa}
+                </span>
+              ))}
+            </Legenda>
+          </>
+        )}
+      </Card>
     </Container>
   );
 }

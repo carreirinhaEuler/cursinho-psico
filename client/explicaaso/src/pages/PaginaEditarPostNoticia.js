@@ -1,197 +1,251 @@
-// client/src/pages/PaginaEditarPostNoticia.js
-import './postPlaceholder.css';
-
-import { useEffect, useState, useContext } from "react";
-import RichText from "../components/EditorTexto/RichText";
-import styled from "styled-components";
-import { useEditor } from "@tiptap/react";
-import StarterKit from '@tiptap/starter-kit';
-import Underline from '@tiptap/extension-underline';
-import Placeholder from '@tiptap/extension-placeholder';
-import { useNavigate, useParams } from "react-router-dom";
-import { jwtDecode } from 'jwt-decode';
+// src/pages/PaginaEditarPostNoticia.js
+import React, { useState, useEffect, useContext } from 'react';
+import styled from 'styled-components';
+import { useNavigate, useParams } from 'react-router-dom';
+import axios from 'axios';
 import { AuthContext } from '../App';
 import { API_URL } from '../services/api';
+import { theme } from '../styles/theme';
+import RichText from '../components/EditorTexto/RichText';
 
-const ContainerPag = styled.div`
-    width: 100%;
-    margin: ${({ $isMobile }) => ($isMobile ? '0 5%' : '0 15%')};
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-direction: column;
-    padding: 2rem 1rem;
-    box-sizing: border-box;
+const Page = styled.div`
+  width: 100%;
+  min-height: 100vh;
+  background-color: ${theme.colors.background};
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2rem 1rem;
+  box-sizing: border-box;
+  overflow-x: hidden;
 `;
 
-const Titulo = styled.input`
-    width: 100%;
-    margin: 1% 0;
-    border: 2px solid #d0d7d7;
-    border-radius: 8px;
-    background: #FAFAF5;
-    font-size: 28px;
-    display: flex;
-    padding: 1.5% 2%;
-    text-indent: 0;
-    color: #333;
-    box-sizing: border-box;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+const Content = styled.div`
+  width: 100%;
+  max-width: 900px;
+  box-sizing: border-box;
+`;
 
-    &:focus {
-        outline: none;
-        border-color: #68A84C;
-        box-shadow: 0 0 0 3px rgba(104, 168, 76, 0.2);
+const Card = styled.form`
+  background-color: ${theme.colors.surface};
+  border-top: 8px solid ${theme.colors.primary};
+  border-radius: ${theme.radii.lg};
+  padding: ${({ $isMobile }) => ($isMobile ? '1.25rem' : '2rem')};
+  box-shadow: ${theme.shadows.md};
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+`;
+
+const TituloPag = styled.h1`
+  color: ${theme.colors.primary};
+  font-family: ${theme.fonts.title};
+  font-size: ${({ $isMobile }) => ($isMobile ? '1.6rem' : '2rem')};
+  text-align: center;
+  margin: 0 0 0.5rem 0;
+`;
+
+const Label = styled.label`
+  color: ${theme.colors.primary};
+  font-size: 0.9rem;
+  font-weight: 600;
+  display: block;
+  margin-bottom: 0.3rem;
+`;
+
+const Input = styled.input`
+  width: 100%;
+  padding: 0.75rem;
+  border: 2px solid ${theme.colors.border};
+  border-radius: ${theme.radii.md};
+  font-size: 0.95rem;
+  background-color: ${theme.colors.background};
+  color: ${theme.colors.text};
+  box-sizing: border-box;
+  outline: none;
+
+  &:focus {
+    border-color: ${theme.colors.secondary};
+    box-shadow: 0 0 0 3px rgba(104, 168, 76, 0.2);
+  }
+`;
+
+const Row = styled.div`
+  display: grid;
+  grid-template-columns: ${({ $isMobile }) => ($isMobile ? '1fr' : '1fr 1fr')};
+  gap: 1rem;
+`;
+
+const BotaoContainer = styled.div`
+  display: flex;
+  justify-content: flex-end;
+  gap: 1rem;
+  margin-top: 0.5rem;
+  flex-wrap: wrap;
+`;
+
+const BotaoSalvar = styled.button`
+  background-color: ${theme.colors.secondary};
+  color: #fff;
+  border: none;
+  border-radius: ${theme.radii.md};
+  padding: 0.75rem 2rem;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+
+  &:hover { background-color: ${theme.colors.secondaryDark}; }
+`;
+
+const BotaoCancelar = styled.button`
+  background-color: ${theme.colors.beige};
+  color: ${theme.colors.primary};
+  border: none;
+  border-radius: ${theme.radii.md};
+  padding: 0.75rem 1.5rem;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover { background-color: #e6d8bd; }
+`;
+
+function temConteudoReal(html) {
+  if (!html) return false;
+  return html.replace(/<[^>]*>/g, '').trim().length > 0;
+}
+
+function PaginaEditarPostNoticia({ isMobile }) {
+  const { idPost, id } = useParams();
+  const idNoticia = idPost || id;
+  const authAxios = useContext(AuthContext);
+  const navigate = useNavigate();
+
+  const [titulo, setTitulo] = useState('');
+  const [texto, setTexto] = useState('');
+  const [autor, setAutor] = useState('');
+  const [ano, setAno] = useState(new Date().getFullYear());
+  const [erro, setErro] = useState('');
+  const [carregado, setCarregado] = useState(false);
+
+  useEffect(() => {
+    if (!idNoticia) {
+      setErro('ID da notícia não informado.');
+      return;
     }
-`;
 
-const ContainerBotao = styled.div`
-    width: 100%;
-    display: flex;
-    align-items: center;
-    justify-content: flex-end;
-    margin-top: 1rem;
-`;
+    axios
+      .get(`${API_URL}/noticia/list/${idNoticia}`)
+      .then((res) => {
+        const post = res.data;
+        setTitulo(post.titulo || '');
+        setTexto(post.texto || '');
+        setAutor(post.autor || '');
+        setAno(post.ano || new Date(post.data || Date.now()).getFullYear());
+        setCarregado(true);
+      })
+      .catch((err) => {
+        console.error('Erro ao carregar:', err);
+        setErro(`Não foi possível carregar a notícia (${err.response?.status || 'rede'}).`);
+      });
+  }, [idNoticia]);
 
-const Botao = styled.button`
-    width: ${({ $isMobile }) => ($isMobile ? '40%' : '20%')};
-    border: none;
-    border-radius: 8px;
-    background-color: #2E6B6B;
-    font-size: 24px;
-    font-weight: 600;
-    color: #fff;
-    height: 50px;
-    margin: 1% 0;
-    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.15);
-    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setErro('');
 
-    &:hover {
-        background-color: #68A84C;
-        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2);
-        cursor: pointer;
+    if (!titulo.trim() || !temConteudoReal(texto)) {
+      setErro('Preencha o título e o conteúdo da notícia.');
+      return;
     }
-`;
 
-function PaginaEditarPostNoticia(props) {
-    const { idPost } = useParams();
-    const [titulo, setTitulo] = useState('');
-    const [texto, setTexto] = useState('');
-    const [autorUpdate, setAutor] = useState('');
-    const [loaded, setLoaded] = useState(false);
-    const navigate = useNavigate();
-    const authAxios = useContext(AuthContext);
+    try {
+      await authAxios.patch(`${API_URL}/noticia/update/${idNoticia}`, {
+        titulo: titulo.trim(),
+        texto,
+        autor: autor.trim(),
+        ano: Number(ano),
+      });
+      navigate(`/pagina-noticias?ano=${ano}`);
+    } catch (err) {
+      console.error('Erro ao salvar:', err.response?.data || err.message);
+      setErro(
+        err.response?.data?.message ||
+          err.response?.data ||
+          'Erro ao salvar alterações.'
+      );
+    }
+  };
 
-    const editor = useEditor({
-      extensions: [
-        StarterKit.configure({
-          bulletList: {
-            keepMarks: true,
-            keepAttributes: false,
-          },
-          orderedList: {
-            keepMarks: true,
-            keepAttributes: false,
-          },
-        }),
-        Underline,
-        Placeholder.configure({
-          emptyEditorClass: 'is-editor-empty',
-          placeholder: 'Estou pensando em...'
-        })
-      ],
-      onUpdate: ({ editor }) => {
-        const html = editor.getHTML();
-        setTexto(html);
-      }
-    });
+  return (
+    <Page>
+      <Content>
+        <Card $isMobile={isMobile} onSubmit={handleSubmit}>
+          <TituloPag $isMobile={isMobile}>Editar Notícia</TituloPag>
 
-    useEffect(() => {
-      if (idPost && !loaded) {
-        authAxios.get(`${API_URL}/noticia/list/${idPost}`)
-          .then(response => {
-            setTitulo(response.data.titulo);
-            setTexto(response.data.texto);
-            setAutor(response.data.autor);
-          })
-          .catch(error => {
-            console.error('Error fetching data', error);
-          });
-      }
+          <div>
+            <Label htmlFor="titulo">Título da Notícia</Label>
+            <Input
+              id="titulo"
+              type="text"
+              value={titulo}
+              onChange={(e) => setTitulo(e.target.value)}
+              required
+            />
+          </div>
 
-      if (texto && !loaded && editor) {
-        setLoaded(true);
-        editor.chain().setContent(texto).run();
-      }
-    }, [idPost, editor, texto, loaded, authAxios]);
+          <Row $isMobile={isMobile}>
+            <div>
+              <Label htmlFor="autor">Autor</Label>
+              <Input
+                id="autor"
+                type="text"
+                value={autor}
+                onChange={(e) => setAutor(e.target.value)}
+              />
+            </div>
+            <div>
+              <Label htmlFor="ano">Ano da Notícia</Label>
+              <Input
+                id="ano"
+                type="number"
+                min="2020"
+                max="2100"
+                value={ano}
+                onChange={(e) => setAno(e.target.value)}
+                required
+              />
+            </div>
+          </Row>
 
-    const criarPost = async (e) => {
-      e.preventDefault();
-      const token = localStorage.getItem('token');
-      const autor = jwtDecode(token).nome + ' ' + jwtDecode(token).sobrenome;
+          <div>
+            <Label>Conteúdo</Label>
+            {carregado ? (
+              <RichText
+                value={texto}
+                initialContent={texto}
+                onChange={setTexto}
+                onChangeHTML={setTexto}
+              />
+            ) : (
+              <p style={{ color: theme.colors.textMuted }}>Carregando conteúdo...</p>
+            )}
+          </div>
 
-      await authAxios.post(
-        `${API_URL}/noticia/post`,
-        {
-          titulo: titulo,
-          texto: texto,
-          autor: autor,
-        },
-        {
-          headers: {
-            'Content-Type': 'application/json'
-          },
-        }
-      )
-        .then(() => {
-          console.log('Feito o envio');
-          navigate('/pagina-noticias');
-        })
-        .catch((error) => {
-          console.error('Error submitting post', error);
-        });
-    };
+          {erro && <p style={{ color: theme.colors.danger, fontSize: '0.9rem' }}>{erro}</p>}
 
-    const updatePost = async (e) => {
-      e.preventDefault();
-
-      await authAxios.patch(
-        `${API_URL}/noticia/update/${idPost}`,
-        {
-          titulo: titulo,
-          texto: texto,
-          autor: autorUpdate,
-        },
-        {
-          headers: {
-            'Content-Type': 'application/json'
-          },
-        }
-      )
-        .then(() => {
-          console.log('Feito o update');
-          navigate('/pagina-noticias');
-        })
-        .catch((error) => {
-          console.error('Error submitting post', error);
-        });
-    };
-
-    return (
-        <ContainerPag $isMobile={props.isMobile}>
-          <Titulo
-            placeholder="Título da Notícia"
-            defaultValue={titulo}
-            onChange={(e) => { setTitulo(e.target.value); }}
-          />
-          <RichText isMobile={props.isMobile} editor={editor} />
-          <ContainerBotao>
-            <Botao $isMobile={props.isMobile} onClick={idPost ? updatePost : criarPost}>
-              Postar
-            </Botao>
-          </ContainerBotao>
-        </ContainerPag>
-    );
+          <BotaoContainer>
+            <BotaoCancelar type="button" onClick={() => navigate('/pagina-noticias')}>
+              Cancelar
+            </BotaoCancelar>
+            <BotaoSalvar type="submit">Salvar Alterações</BotaoSalvar>
+          </BotaoContainer>
+        </Card>
+      </Content>
+    </Page>
+  );
 }
 
 export default PaginaEditarPostNoticia;

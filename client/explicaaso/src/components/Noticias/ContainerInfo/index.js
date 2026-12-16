@@ -1,114 +1,125 @@
-import styled from 'styled-components';
-import BlocoNoticia from "../BlocoNoticia";
+// src/components/Noticias/ContainerInfo/index.js
 import React, { useState, useEffect } from 'react';
+import styled from 'styled-components';
+import { NavLink as Link } from 'react-router-dom';
 import { jwtDecode } from 'jwt-decode';
-import { NavLink as Link } from "react-router-dom";
-
+import BlocoNoticia from '../BlocoNoticia';
+import { theme } from '../../../styles/theme';
 
 const ContainerPag = styled.div`
   display: flex;
   flex-direction: column;
   align-items: center;
   width: 100%;
-  padding: 2rem 0;
+  padding: 1rem 0;
+  gap: 1rem;
 `;
 
 const TITLEPAG = styled.h2`
-  color: #FF6600;
-  font-size: 2.5rem;
+  color: ${theme.colors.primary};
+  font-family: ${theme.fonts.title};
+  font-size: ${({ $isMobile }) => ($isMobile ? '1.8rem' : '2.5rem')};
   text-align: center;
-  margin-bottom: 2rem;
+  margin: 0 0 1rem 0;
 `;
 
 const BTDIV = styled.div`
-    width: ${({$isMobile}) => ($isMobile ? '70%' : '90%')};
-    display: flex;
-    alig-items: center;
-    justify-content: flex-end;
-`
+  width: ${({ $isMobile }) => ($isMobile ? '90%' : '90%')};
+  display: flex;
+  justify-content: flex-end;
+`;
 
 const BTADICIONAR = styled.button`
   width: 100%;
-  margin: 20px 0;
-  padding: 10px 0;
-  background-color: #FFCC00;
+  margin: 0;
+  padding: 0.7rem 1.2rem;
+  background-color: ${theme.colors.secondary};
   border: none;
-  border-radius: 10px;
-  color: #003466;
-  font-size: ${({ $isMobile }) => ($isMobile ? '1rem' : '1.2rem')};
+  border-radius: ${theme.radii.md};
+  color: #fff;
+  font-size: ${({ $isMobile }) => ($isMobile ? '0.95rem' : '1.05rem')};
   font-weight: 600;
   text-align: center;
   cursor: pointer;
-  transition: background-color 0.3s;
+  transition: background-color 0.2s;
 
-  &:hover {
-    background-color: #ffbf00;
-  }
-`
-
+  &:hover { background-color: ${theme.colors.secondaryDark}; }
+`;
 
 const LINK = styled(Link)`
-  width: ${({ $isMobile }) => ($isMobile ? '80%' : '20%')};
-  margin: 20px 0;
+  width: ${({ $isMobile }) => ($isMobile ? '80%' : '30%')};
+  margin: 1rem 0;
   padding: 0;
-  border: none;
-  border-radius: 10px;
-  color: #003466;
-  font-size: ${({ $isMobile }) => ($isMobile ? '1rem' : '1.5rem')};
-  font-weight: 600;
-  text-align: center;
   text-decoration: none;
-  cursor: pointer;
-  transition: background-color 0.3s;
-`
+  color: #fff;
+`;
 
-function ContainerInfo({isMobile, noticiaPosts}) {
+const Lista = styled.div`
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+`;
+
+const Vazio = styled.p`
+  color: ${theme.colors.textMuted};
+  font-style: italic;
+  text-align: center;
+`;
+
+function ContainerInfo({ isMobile, noticiaPosts, ano }) {
   const [editor, setEditor] = useState('');
-  const [renderContent, setRenderContent] = useState(<p>Carregando...</p>)
-    
-  //Verifica se o usuário está logado e se sim, qual o seu tipo
-    useEffect(() => {
-        const token = localStorage.getItem('token');
-        setEditor(token ? jwtDecode(token).tipoUsuario : '');
-        
 
-        window.addEventListener("storage", () => {
-            const token = localStorage.getItem('token');
-            setEditor(token ? jwtDecode(token).tipoUsuario : '');
-        })
-    }, [editor]);
-
-    //Se existem posts de notícias na base de dados, eles
-    //são mapeados um a um e exibidos dentro de um bloco
-    //de notícia em que apenas seus títulos serão exibidos 
-    useEffect(() => {
-      if(noticiaPosts && noticiaPosts.length > 0) {
-        setRenderContent(
-          noticiaPosts.map( ( item, index ) => (
-            <BlocoNoticia
-            key={index}
-            isMobile={isMobile}
-            titulonoticia={item.titulo}
-            idPost={item._id}
-            />)
-          )
-        );
+  useEffect(() => {
+    const load = () => {
+      const token = localStorage.getItem('token');
+      if (!token) return setEditor('');
+      try {
+        const decoded = jwtDecode(token);
+        setEditor((decoded.tipo || decoded.tipoUsuario || '').toLowerCase());
+      } catch {
+        setEditor('');
       }
+    };
+    load();
+    window.addEventListener('storage', load);
+    return () => window.removeEventListener('storage', load);
+  }, []);
 
-      else{
-        setRenderContent(<p>Carregando...</p>);
-      }
-  }, [noticiaPosts, isMobile]);
+  const isAdmin = editor === 'administrador' || editor === 'admin';
 
   return (
     <ContainerPag>
       <TITLEPAG $isMobile={isMobile}>Notícias</TITLEPAG>
-      {(editor == 'administrador' || editor == 'professor') &&
-            <LINK to='/pagina-noticias/criar-post' style={{ textDecoration: 'none' }}>
-                <BTADICIONAR $isMobile={isMobile}>Criar Post</BTADICIONAR>
-            </LINK>
-            }
-        {renderContent};
+
+      {isAdmin && (
+        <BTDIV $isMobile={isMobile}>
+          <LINK
+            to={`/pagina-noticias/criar-post?ano=${ano}`}
+            style={{ textDecoration: 'none' }}
+          >
+            <BTADICIONAR $isMobile={isMobile}>Criar Post</BTADICIONAR>
+          </LINK>
+        </BTDIV>
+      )}
+
+      {noticiaPosts && noticiaPosts.length > 0 ? (
+        <Lista>
+          {noticiaPosts.map((item, index) => (
+            <BlocoNoticia
+              key={item._id || index}
+              isMobile={isMobile}
+              titulonoticia={item.titulo}
+              idPost={item._id}
+              data={item.data}
+              isAdmin={isAdmin}
+            />
+          ))}
+        </Lista>
+      ) : (
+        <Vazio>Nenhuma notícia publicada em {ano}.</Vazio>
+      )}
     </ContainerPag>
   );
 }
